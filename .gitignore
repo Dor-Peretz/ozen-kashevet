@@ -1,0 +1,14 @@
+# Private: recordings and everything made from them (audio, transcripts, flags, your marks, your child's name)
+recordings/
+data/
+exports/
+
+# Large downloads
+models/
+
+# Build output and dependencies
+node_modules/
+app/dist/
+app/dist-copy/
+*.tsbuildinfo
+.DS_Store
