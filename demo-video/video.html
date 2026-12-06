@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>אוזן קשבת · demo</title>
+<!--
+  The LinkedIn demo video, as one 1080×1080 stage. render.mjs calls window.render(t) for every frame and screenshots it.
+  Open in a browser and add ?t=12.5 to see one moment, or ?play to watch it run.
+  App colours: accent #5b5bd6 / #8b85ff, logo gradient #6d6af5 → #a35cf0, flags red #e5484d, orange #ef8a00, blue #3e7bfa.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1080px; height: 1080px; overflow: hidden; background: #0f0f13; }
+  body { font-family: -apple-system, 'SF Hebrew', 'SF Pro Display', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1080px; height: 1080px; overflow: hidden; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .dark { background: radial-gradient(120% 90% at 50% 40%, #1c1b2e 0%, #0f0f13 70%); color: #ededf2; }
+  .grad { background: linear-gradient(135deg, #6d6af5 0%, #a35cf0 100%); color: #fff; }
+  .light { background: radial-gradient(110% 80% at 50% 30%, #ffffff 0%, #eef0ff 60%, #e6e3ff 100%); }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 28px; }
+  .big { font-size: 104px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+  .mid { font-size: 66px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; }
+  .small { font-size: 40px; font-weight: 600; opacity: 0.85; }
+  .w { display: inline-block; will-change: transform, opacity; }
+  .clock { font-size: 190px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; direction: ltr; }
+  .accent { color: #a9a4ff; }
+  .red { color: #ff6369; }
+  #bars { width: 900px; height: 150px; }
+
+  /* app screen with a camera */
+  .shot { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; border-radius: 18px; overflow: hidden;
+          box-shadow: 0 30px 80px rgba(60, 50, 140, 0.25), 0 0 0 1px rgba(26, 29, 41, 0.06); background: #f9fafc; }
+  .shot img { width: 1440px; height: 900px; display: block; }
+  .ring { position: absolute; border-radius: 14px; border: 4px solid #e5484d; box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.5); }
+  .ring.purple { border-color: #5b5bd6; }
+  .scrub { position: absolute; width: 4px; background: #5b5bd6; border-radius: 2px; box-shadow: 0 0 18px rgba(91, 91, 214, 0.8); }
+  .scrub-chip { position: absolute; transform: translate(-50%, -100%); background: #5b5bd6; color: #fff; font-weight: 700; font-size: 18px; padding: 4px 10px;
+                border-radius: 8px; direction: ltr; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .headline { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); white-space: nowrap; z-index: 5;
+              background: #1a1d29; color: #fff; font-size: 52px; font-weight: 800; letter-spacing: -0.02em; padding: 18px 36px; border-radius: 24px;
+              box-shadow: 0 16px 40px rgba(26, 29, 41, 0.35); }
+  .pills { position: absolute; left: 0; right: 0; bottom: 70px; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding: 0 60px; z-index: 5; }
+  .pill { background: #fff; border-radius: 999px; padding: 14px 26px; font-size: 34px; font-weight: 700; box-shadow: 0 12px 30px rgba(26, 29, 41, 0.18);
+          display: inline-flex; gap: 10px; align-items: center; }
+  .pill .dot { width: 14px; height: 14px; border-radius: 50%; }
+  .logo { filter: drop-shadow(0 18px 40px rgba(40, 20, 120, 0.45)); }
+  .fade { position: absolute; inset: 0; background: #0f0f13; opacity: 0; pointer-events: none; z-index: 50; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- A · 9 hours -->
+  <section class="scene dark" id="A">
+    <div class="center">
+      <div class="clock" id="clock">0:00:00</div>
+      <canvas id="bars" width="1800" height="300"></canvas>
+      <div class="mid"><span class="w">9 שעות</span> <span class="w">של</span> <span class="w">הקלטה</span> <span class="w">מהגן.</span></div>
+    </div>
+  </section>
+
+  <!-- B · the question -->
+  <section class="scene dark" id="B">
+    <div class="center">
+      <div class="big"><span class="w">מי</span> <span class="w">באמת</span> <span class="w">יקשיב</span><br /><span class="w">לכל</span> <span class="w">זה?</span></div>
+      <div class="mid red"><span class="w">ואם</span> <span class="w">קרה</span> <span class="w">משהו</span> <span class="w">—</span> <span class="w">איך</span> <span class="w">תדעו?</span></div>
+    </div>
+  </section>
+
+  <!-- C · logo -->
+  <section class="scene grad" id="C">
+    <div class="center">
+      <div class="logo" id="logoC"></div>
+      <div class="big" style="font-size: 128px"><span class="w">אוזן</span> <span class="w">קשבת</span></div>
+      <div class="small"><span class="w">כל</span> <span class="w">יום</span> <span class="w">בגן.</span> <span class="w">רק</span> <span class="w">הרגעים</span> <span class="w">שחשוב</span> <span class="w">לשמוע.</span></div>
+    </div>
+  </section>
+
+  <!-- D · the whole day on one timeline -->
+  <section class="scene light" id="D">
+    <div class="shot" id="shotD"><img src="shots/main.png" />
+      <div class="scrub" id="scrub"></div><div class="scrub-chip" id="scrubChip">07:45</div>
+    </div>
+    <div class="headline" id="hD">יום שלם. ציר אחד. גוללים.</div>
+  </section>
+
+  <!-- E · the moments you must hear -->
+  <section class="scene light" id="E">
+    <div class="shot" id="shotE"><img src="shots/danger.png" /><div class="ring" id="ringE"></div></div>
+    <div class="headline" id="hE">🚩 מוצאת את הרגעים שחייבים לשמוע</div>
+    <div class="pills" id="pillsE">
+      <span class="pill"><span class="dot" style="background:#e5484d"></span>חשש לבטיחות</span>
+      <span class="pill"><span class="dot" style="background:#ef8a00"></span>צעקות</span>
+      <span class="pill"><span class="dot" style="background:#ef8a00"></span>בכי</span>
+      <span class="pill"><span class="dot" style="background:#ef8a00"></span>מילים קשות</span>
+      <span class="pill"><span class="dot" style="background:#3e7bfa"></span>חבטות</span>
+      <span class="pill"><span class="dot" style="background:#3e7bfa"></span>שקט ממושך</span>
+    </div>
+  </section>
+
+  <!-- F · your child's name -->
+  <section class="scene light" id="F">
+    <div class="shot" id="shotF"><img src="shots/name.png" /><div class="ring purple" id="ringF"></div></div>
+    <div class="headline" id="hF">🧒 שומעת את השם של הילד שלך</div>
+  </section>
+
+  <!-- G · marks -->
+  <section class="scene light" id="G">
+    <div class="shot" id="shotG"><img src="shots/marks.png" /></div>
+    <div class="headline" id="hG">⭐ מסמנים. חוזרים. לא מפספסים.</div>
+  </section>
+
+  <!-- H · private -->
+  <section class="scene dark" id="H">
+    <div class="center">
+      <svg id="lock" width="170" height="170" viewBox="0 0 24 24" fill="none" stroke="#a9a4ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /><circle cx="12" cy="15.5" r="1.3" fill="#a9a4ff" />
+      </svg>
+      <div class="big" style="font-size: 92px"><span class="w">הכול</span> <span class="w">נשאר</span><br /><span class="w">במחשב</span> <span class="w">שלך.</span></div>
+      <div class="mid accent"><span class="w">בלי</span> <span class="w">ענן.</span> <span class="w">בלי</span> <span class="w">שרתים.</span></div>
+    </div>
+  </section>
+
+  <!-- I · end -->
+  <section class="scene grad" id="I">
+    <div class="center" id="I1">
+      <div class="big"><span class="w">9 שעות</span> <span class="w">←</span> <span class="w">כמה</span> <span class="w">דקות</span></div>
+      <div class="mid"><span class="w">כי</span> <span class="w">הילדים</span> <span class="w">שלנו</span><br /><span class="w">שווים</span> <span class="w">כל</span> <span class="w">שנייה.</span></div>
+    </div>
+    <div class="center" id="I2">
+      <div class="logo" id="logoI"></div>
+      <div class="big" style="font-size: 120px"><span class="w">אוזן</span> <span class="w">קשבת</span></div>
+      <div class="small"><span class="w">להקשיב.</span> <span class="w">לדעת.</span> <span class="w">להיות</span> <span class="w">רגועים.</span></div>
+    </div>
+  </section>
+
+  <div class="fade" id="fade"></div>
+</div>
+
+<script>
+const LOGO = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 32 32">
+  <defs><linearGradient id="lg${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d6af5"/><stop offset="1" stop-color="#a35cf0"/></linearGradient></defs>
+  <rect width="32" height="32" rx="9" fill="#fff"/>
+  <rect x="1.2" y="1.2" width="29.6" height="29.6" rx="8" fill="url(#lg${size})"/>
+  <path d="M7.2 12.5a6 6 0 0 0 0 7" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M4.6 10.4a9.5 9.5 0 0 0 0 11.2" fill="none" stroke="#fff" stroke-opacity="0.3" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M11.5 13.2a7 7 0 0 1 14 0c0 3.1-1.7 4.4-3 5.8-1.2 1.3-1.4 2.4-1.9 3.8-.6 1.7-1.9 2.9-3.8 2.9-1.7 0-3-1-3.4-2.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18.5 17.6c-.2 0-2.9-1.7-2.9-3.6a1.6 1.6 0 0 1 2.9-.9 1.6 1.6 0 0 1 2.9.9c0 1.9-2.7 3.6-2.9 3.6z" fill="#fff"/></svg>`;
+document.getElementById('logoC').innerHTML = LOGO(220);
+document.getElementById('logoI').innerHTML = LOGO(190);
+
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const out = (x) => 1 - Math.pow(1 - x, 3);
+const back = (x) => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+
+window.DURATION = 34.5;
+
+// Scenes: [id, start, end]. Neighbours overlap for 0.35 s cross-fades.
+const SCENES = [['A', 0, 3.4], ['B', 3.4, 6.4], ['C', 6.4, 8.8], ['D', 8.8, 13.4], ['E', 13.4, 18.6], ['F', 18.6, 22.8], ['G', 22.8, 26.2], ['H', 26.2, 29.4], ['I', 29.4, 34.5]];
+const XF = 0.35;
+
+// Words pop in one after another.
+function words(root, t, t0, stagger = 0.09) {
+  root.querySelectorAll('.w').forEach((w, i) => {
+    const p = out(prog(t, t0 + i * stagger, t0 + i * stagger + 0.45));
+    w.style.opacity = p;
+    w.style.transform = `translateY(${(1 - p) * 40}px) scale(${0.85 + 0.15 * back(p)})`;
+  });
+}
+
+// Camera over a 1440×900 screen: keyframes [t, cx, cy, scale]; (cx, cy) lands in the stage centre.
+function camera(el, t, keys, yOffset = 40) {
+  let k = keys[0];
+  let cx = k[1], cy = k[2], s = k[3];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [ta, xa, ya, sa] = keys[i], [tb, xb, yb, sb] = keys[i + 1];
+    if (t >= ta) { const p = ease(prog(t, ta, tb)); cx = lerp(xa, xb, p); cy = lerp(ya, yb, p); s = lerp(sa, sb, p); }
+  }
+  el.style.transform = `translate(${540 - cx * s}px, ${540 + yOffset - cy * s}px) scale(${s})`;
+}
+
+function headline(el, t, t0) {
+  const p = back(prog(t, t0, t0 + 0.5));
+  el.style.opacity = clamp(prog(t, t0, t0 + 0.25));
+  el.style.transform = `translateX(-50%) translateY(${(1 - p) * -30}px) scale(${0.9 + 0.1 * p})`;
+}
+
+// Loudness bars for scene A (a busy day, revealed as the clock runs).
+const bars = (() => { let s = 11; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); return Array.from({ length: 120 }, (_, i) => 0.25 + 0.55 * r() * (0.6 + 0.4 * Math.sin(i / 9)) + (r() < 0.07 ? 0.25 : 0)); })();
+function drawBars(p) {
+  const c = $('bars'), g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  const n = bars.length, w = c.width / n;
+  bars.forEach((h, i) => {
+    const on = i / n < p;
+    g.fillStyle = on ? (h > 0.75 ? '#ff6369' : '#8b85ff') : 'rgba(255,255,255,0.08)';
+    const bh = h * c.height;
+    g.beginPath(); g.roundRect(i * w + 3, (c.height - bh) / 2, w - 6, bh, 4); g.fill();
+  });
+}
+
+window.render = (t) => {
+  for (const [id, a, b] of SCENES) {
+    const el = $(id);
+    const op = id === 'A' ? 1 - prog(t, b, b + XF) : Math.min(prog(t, a, a + XF), 1 - prog(t, b, b + XF));
+    el.style.opacity = id === 'I' ? prog(t, a, a + XF) : op;
+    el.style.display = op > 0 || (id === 'I' && t >= a) ? 'block' : 'none';
+  }
+
+  // A
+  const cp = Math.pow(prog(t, 0.15, 2.3), 1.6);
+  const secs = Math.round(cp * 9 * 3600);
+  $('clock').textContent = `${Math.floor(secs / 3600)}:${String(Math.floor((secs % 3600) / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  $('clock').style.transform = `scale(${1 + 0.06 * back(prog(t, 2.25, 2.6)) * (1 - prog(t, 2.6, 3))})`;
+  drawBars(cp);
+  words($('A').querySelector('.mid'), t, 2.0, 0.1);
+
+  // B
+  words($('B').querySelector('.big'), t, 3.55, 0.13);
+  words($('B').querySelector('.mid'), t, 4.75, 0.1);
+  $('B').querySelector('.center').style.transform = `scale(${1 + 0.04 * prog(t, 3.4, 6.4)})`;
+
+  // C
+  const lp = back(prog(t, 6.5, 7.1));
+  $('logoC').style.transform = `scale(${lp}) rotate(${(1 - lp) * -12}deg)`;
+  $('logoC').style.opacity = prog(t, 6.5, 6.7);
+  words($('C').querySelector('.big'), t, 6.85, 0.12);
+  words($('C').querySelector('.small'), t, 7.3, 0.06);
+
+  // D · enter, then zoom into the timeline and scrub through the day
+  const enter = out(prog(t, 8.8, 9.5));
+  camera($('shotD'), t, [[8.8, 720, 450, 0.7], [9.9, 720, 450, 0.7], [10.8, 600, 215, 1.55], [13.4, 640, 215, 1.62]], 40 + (1 - enter) * 600);
+  headline($('hD'), t, 9.3);
+  const sp = ease(prog(t, 10.9, 13.1));
+  const sx = lerp(52, 1126, sp);
+  Object.assign($('scrub').style, { left: `${sx - 2}px`, top: '160px', height: '100px', opacity: prog(t, 10.8, 11) });
+  const mins = Math.round(sp * 540) + 7 * 60 + 45;
+  Object.assign($('scrubChip').style, { left: `${sx}px`, top: '156px', opacity: prog(t, 10.8, 11) });
+  $('scrubChip').textContent = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+
+  // E · the safety flag, then the kinds of moments it finds
+  camera($('shotE'), t, [[13.4, 640, 230, 1.55], [14.6, 897, 742, 2.05], [16.0, 897, 742, 2.12], [16.9, 760, 520, 1.2], [18.6, 760, 520, 1.25]]);
+  headline($('hE'), t, 13.6);
+  const rp = prog(t, 14.6, 16.2);
+  Object.assign($('ringE').style, { left: '650px', top: '679px', width: '492px', height: '126px', opacity: rp > 0 && rp < 1 ? 1 - prog(t, 15.9, 16.3) : 0,
+    boxShadow: `0 0 0 ${(rp * 3 % 1) * 26}px rgba(229,72,77,${0.45 * (1 - (rp * 3 % 1))})` });
+  [...$('pillsE').children].forEach((p, i) => {
+    const q = back(prog(t, 16.6 + i * 0.12, 17.1 + i * 0.12));
+    p.style.opacity = prog(t, 16.6 + i * 0.12, 16.8 + i * 0.12);
+    p.style.transform = `translateY(${(1 - q) * 60}px) scale(${0.8 + 0.2 * q})`;
+  });
+
+  // F · the name in the transcript
+  camera($('shotF'), t, [[18.6, 760, 520, 1.25], [19.6, 640, 640, 1.6], [22.8, 640, 640, 1.68]]);
+  headline($('hF'), t, 18.8);
+  const fp = prog(t, 19.7, 22.6);
+  Object.assign($('ringF').style, { left: '355px', top: '596px', width: '275px', height: '64px', opacity: fp > 0 ? 1 : 0,
+    boxShadow: `0 0 0 ${(fp * 4 % 1) * 22}px rgba(91,91,214,${0.45 * (1 - (fp * 4 % 1))})` });
+
+  // G · everything you marked
+  camera($('shotG'), t, [[22.8, 640, 640, 1.68], [23.8, 820, 250, 1.5], [26.2, 830, 250, 1.58]]);
+  headline($('hG'), t, 23.0);
+
+  // H
+  const kp = back(prog(t, 26.35, 26.9));
+  $('lock').style.transform = `scale(${kp}) translateY(${(1 - kp) * 30}px)`;
+  $('lock').style.opacity = prog(t, 26.35, 26.55);
+  words($('H').querySelector('.big'), t, 26.6, 0.12);
+  words($('H').querySelector('.mid'), t, 27.7, 0.12);
+
+  // I
+  const swap = prog(t, 32.0, 32.35);
+  $('I1').style.opacity = 1 - swap;
+  $('I2').style.opacity = swap;
+  words($('I1').querySelector('.big'), t, 29.6, 0.18);
+  words($('I1').querySelector('.mid'), t, 30.5, 0.14);
+  const lq = back(prog(t, 32.2, 32.8));
+  $('logoI').style.transform = `scale(${lq})`;
+  words($('I2').querySelector('.big'), t, 32.45, 0.12);
+  words($('I2').querySelector('.small'), t, 33.0, 0.12);
+
+  $('fade').style.opacity = prog(t, 34.1, 34.5);
+};
+
+const q = new URLSearchParams(location.search);
+if (q.has('play')) { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % window.DURATION); requestAnimationFrame(loop); }; loop(); }
+else render(Number(q.get('t') ?? 0));
+</script>
+</body>
+</html>

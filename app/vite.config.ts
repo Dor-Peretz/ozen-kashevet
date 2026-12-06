@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
-const dataDir = path.resolve(__dirname, '../data');
+// LISTNER_DATA points the app at another data folder, relative to app/ (the demo video uses ../demo-video/data: invented data).
+const dataDir = process.env.LISTNER_DATA ? path.resolve(process.env.LISTNER_DATA) : path.resolve(__dirname, '../data');
 
 /** Keeps the sidebar counts to flags you haven't checked or dismissed yet. */
 function updateIndexCounts(id: string, reviews: Record<string, string>, heard: [number, number][] = []) {

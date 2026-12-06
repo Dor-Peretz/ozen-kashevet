@@ -31,7 +31,7 @@ const day = (dur) => {
 };
 
 const recs = [
-  { id: 'demo1', name: 'יום ראשון', dur: 4 * 3600 + 12 * 60, recordedAt: '2026-11-29T07:45:00', state: 'done', main: true },
+  { id: 'demo1', name: 'יום ראשון', dur: 9 * 3600, recordedAt: '2026-11-29T07:45:00', state: 'done', main: true },
   { id: 'demo2', name: 'יום שני', dur: 4 * 3600 + 40 * 60, recordedAt: '2026-11-30T07:40:00', state: 'done' },
   { id: 'demo3', name: 'יום שלישי', dur: 3 * 3600 + 55 * 60, recordedAt: '2026-12-01T07:50:00', state: 'running' },
 ];
@@ -49,6 +49,9 @@ const story = [
   { t: 11900, type: 'silence', sev: 'low', title: 'שקט ממושך', reason: '12 דקות כמעט בלי קול', loud: -20, len: 720 },
   { t: 13300, type: 'unclear', sev: 'low', title: 'דיבור לא ברור', reason: 'התמלול לא בטוח במה שנאמר', loud: 0, len: 6 },
 ];
+// Spread the story over the 9-hour day.
+for (const e of story) e.t = Math.round(e.t * 2.25);
+const sid = (i) => `${story[i].type}-${story[i].t}`;
 
 const silence = path.join(out, '_silence.m4a');
 for (const r of recs) {
@@ -59,10 +62,11 @@ for (const r of recs) {
   const db = new Array(n);
   let base = -40;
   for (let i = 0; i < n; i++) {
-    base += (rnd() - 0.5) * 1.2;
-    base = Math.max(-52, Math.min(-28, base));
-    const nap = r.main && i / perSecond > 7200 && i / perSecond < 8000 ? -14 : 0;
-    db[i] = Math.round(base + nap + (rnd() - 0.5) * 10 + (rnd() < 0.01 ? 12 : 0));
+    // The shape of a day: busy mornings and yard time, a quiet nap, calmer afternoon.
+    const hour = i / perSecond / 3600;
+    const target = hour < 0.5 ? -38 : hour < 2 ? -30 : hour < 3.2 ? -22 : hour < 4.5 ? -32 : hour < 6 ? -50 : hour < 7.5 ? -27 : -35;
+    base += (target - base) * 0.002 + (rnd() - 0.5) * 1.6;
+    db[i] = Math.round(base + (rnd() - 0.5) * 12 + (rnd() < 0.01 ? 12 : 0));
   }
   const events = r.main
     ? story
@@ -70,7 +74,10 @@ for (const r of recs) {
   if (!r.main && r.id === 'demo2') events[3] = { ...events[3], type: 'danger', sev: 'high', title: 'חשש לבטיחות', reason: 'כדאי להאזין' };
   for (const e of events) {
     const len = e.len ?? 3;
-    for (let s = e.t * perSecond; s < (e.t + len) * perSecond && s < n; s++) db[s] = Math.min(-2, Math.round(db[s] + e.loud + (rnd() - 0.5) * 4));
+    for (let s = (e.t - 20) * perSecond; s < (e.t + len + 20) * perSecond && s < n; s++) {
+      const inside = s >= e.t * perSecond && s < (e.t + len) * perSecond;
+      db[s] = Math.min(-2, Math.round(db[s] + (inside ? e.loud : e.loud * 0.4) + (rnd() - 0.5) * 4));
+    }
   }
   const segments = day(r.dur);
   for (const e of events) if (e.quote) segments.push({ start: e.t, end: e.t + (e.len ?? 3), text: e.quote, conf: e.type === 'unclear' ? 0.31 : 0.88, sound: e.quote.startsWith('(') });
@@ -85,12 +92,12 @@ for (const r of recs) {
   fs.writeFileSync(path.join(dir, 'levels.json'), JSON.stringify({ perSecond, db }));
   fs.writeFileSync(path.join(dir, 'analysis.json'), JSON.stringify({ id: r.id, model: 'ivrit-ai turbo', analyzedUntil, transcribed: r.state === 'done', claudeReviewed: r.state === 'done', segments: segments.filter((s) => s.start < analyzedUntil), flags: flags.filter((f) => f.start < analyzedUntil) }));
   fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id: r.id, name: r.name, duration: r.dur, recordedAt: r.recordedAt }, null, 2));
-  const reviews = r.main ? { 'name-1260': 'reviewed', 'crying-2710': 'reviewed', 'yelling-3950': 'suspicious' } : {};
-  const moments = r.main ? [{ id: 'm1', time: 3962, note: 'לשאול את הגננת מה קרה כאן', tag: 'recheck', createdAt: '2026-11-29T20:10:00Z' }, { id: 'm2', time: 9045, note: 'לדבר עם נועה בערב', tag: 'important', createdAt: '2026-11-29T20:20:00Z' }] : [];
-  fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify({ reviews, moments, lastPosition: r.main ? 3900 : 0, heard: r.main ? [[0, 1400], [2650, 4100]] : [] }));
+  const reviews = r.main ? { [sid(0)]: 'reviewed', [sid(1)]: 'reviewed', [sid(2)]: 'suspicious' } : {};
+  const moments = r.main ? [{ id: 'm1', time: story[2].t + 12, note: 'לשאול את הגננת מה קרה כאן', tag: 'recheck', createdAt: '2026-11-29T20:10:00Z' }, { id: 'm2', time: story[6].t + 5, note: 'לדבר עם נועה בערב', tag: 'important', createdAt: '2026-11-29T20:20:00Z' }, { id: 'm3', time: story[5].t + 2, note: 'מי נשארה לבד? לברר מחר בבוקר', tag: 'important', createdAt: '2026-11-29T20:25:00Z' }, { id: 'm4', time: story[7].t, note: 'נועה אכלה יפה 💜', tag: 'ok', createdAt: '2026-11-29T20:30:00Z' }] : [];
+  fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify({ reviews, moments, lastPosition: r.main ? story[2].t : 0, heard: r.main ? [[0, 3200], [6000, 9100]] : [] }));
   r.flags = flags.filter((f) => f.start < analyzedUntil);
   r.reviews = reviews;
-  if (!fs.existsSync(silence)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=16000:cl=mono', '-t', String(5 * 3600), '-c:a', 'aac', '-b:a', '16k', silence]);
+  if (!fs.existsSync(silence)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=16000:cl=mono', '-t', String(9 * 3600), '-c:a', 'aac', '-b:a', '16k', silence]);
   fs.copyFileSync(silence, path.join(dir, 'audio.m4a'));
 }
 
@@ -100,7 +107,7 @@ const index = recs.map((r) => {
   return {
     id: r.id, name: r.name, duration: r.dur, recordedAt: r.recordedAt, flagCounts, totalFlags: r.flags.length,
     analyzedUntil: r.state === 'running' ? r.dur * 0.62 : r.dur, updatedAt: Date.now(),
-    transcription: r.state === 'running' ? { state: 'running', done: 15, total: 24, updatedAt: '2099-01-01T00:00:00Z' } : { state: 'done', done: 24, total: 24 },
+    transcription: r.state === 'running' ? { state: 'running', done: 15, total: 24, updatedAt: '2099-01-01T00:00:00Z' } : { state: 'done', done: 24, total: Math.ceil(r.dur / 600) },
     heardPercent: r.main ? 18 : 0, suspiciousCount: r.main ? 1 : 0,
   };
 });

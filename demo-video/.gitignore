@@ -1,0 +1,6 @@
+data/
+frames/
+shots/
+*.mp4
+*.m4a
+*.wav
