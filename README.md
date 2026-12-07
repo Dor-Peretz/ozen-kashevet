@@ -1,22 +1,70 @@
-# אוזן קשבת (Ozen Kashevet)
+<div align="center">
 
-**A local tool for listening through long Hebrew recordings from a kindergarten day.**
+<img src="docs/assets/logo.svg" width="112" height="112" alt="אוזן קשבת logo">
 
-A day at kindergarten can be 8 hours of audio. Nobody can listen to all of it. אוזן קשבת transcribes the recordings on
-your own computer, points you at the moments worth hearing, and gives you a timeline to scroll, listen and keep track of
-what you already checked.
+# אוזן קשבת
 
-> מקשיבים בשבילכם, אתם מחליטים: we listen for you, you decide.
+### Ozen Kashevet · *a listening ear*
 
-- **Local and free.** Transcription runs on your Mac with an open Hebrew model. No cloud, no paid API, no account.
-  The recordings never leave the computer.
-- **Pointers, not verdicts.** Every flag says "listen to this yourself". The transcript comes from distant, noisy
-  audio and is often wrong; the app never draws conclusions.
-- **Hebrew first.** The interface is Hebrew and right-to-left, with a light theme by default and a dark one.
+**Hours of kindergarten audio, reduced to the moments worth hearing.**<br>
+Local Hebrew transcription, smart pointers and a timeline built for careful listening.
+
+<br>
+
+![Runs locally](https://img.shields.io/badge/runs-100%25%20local-18a058?style=flat-square)
+![Hebrew first](https://img.shields.io/badge/UI-Hebrew%20%C2%B7%20RTL-5b5bd6?style=flat-square)
+![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-1a1d29?style=flat-square&logo=apple&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=white)
+![Vite 6](https://img.shields.io/badge/Vite-6-a35cf0?style=flat-square&logo=vite&logoColor=white)
+![whisper.cpp](https://img.shields.io/badge/whisper.cpp-ivrit.ai-6d6af5?style=flat-square)
+
+[Features](#what-it-does) · [How it works](#how-it-works) · [Setup](#setup) · [Using the app](#using-the-app) · [Privacy](#privacy)
+
+<br>
+
+<img src="docs/assets/screenshot-main.png" alt="The recording view: whole-day timeline with flags, 90-second close-up, player, flags to check and a following transcript" width="100%">
+
+<sub>The recording view, shown with an invented demo day. No real recordings appear in this README.</sub>
+
+</div>
+
+<br>
+
+> **מקשיבים בשבילכם, אתם מחליטים.** We listen for you, you decide.
+
+A day at kindergarten can be 8 hours of audio, and nobody can listen to all of it. **אוזן קשבת** transcribes the
+recordings on your own computer, points you at the moments worth hearing, and gives you a timeline to scroll, listen
+and keep track of what you already checked.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 🔒 Local and free
+Transcription runs on your Mac with an open Hebrew model. No cloud, no paid API, no account. The recordings never
+leave the computer.
+
+</td>
+<td width="33%" valign="top">
+
+### 🎧 Pointers, not verdicts
+Every flag says *"listen to this yourself"*. The transcript comes from distant, noisy audio and is often wrong, so
+the app never draws conclusions.
+
+</td>
+<td width="33%" valign="top">
+
+### 🇮🇱 Hebrew first
+The interface is Hebrew and right-to-left, with a light theme by default and a dark one.
+
+</td>
+</tr>
+</table>
 
 ---
 
-## Contents
+<details>
+<summary><b>Contents</b></summary>
 
 - [What it does](#what-it-does)
 - [How it works](#how-it-works)
@@ -33,7 +81,7 @@ what you already checked.
 - [Limits](#limits)
 - [Troubleshooting](#troubleshooting)
 
----
+</details>
 
 ## What it does
 
@@ -61,6 +109,13 @@ what you already checked.
 - Right-click the timeline to mark a flag, save a moment, or export a short audio clip to send to someone.
 - Join several recordings of the same day into one.
 - Export everything as one zip that someone else can open by double-clicking, with no install.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/screenshot-danger.png" alt="A safety-concern flag open in the recording view"><p align="center"><sub>A flag's card: what to listen for, and when</sub></p></td>
+<td width="50%"><img src="docs/assets/screenshot-marks.png" alt="My marks: everything you saved across all recordings"><p align="center"><sub>⭐ My marks, across every recording</sub></p></td>
+</tr>
+</table>
 
 ---
 
@@ -107,6 +162,11 @@ analysis is rebuilt as more transcript arrives.
 ---
 
 ## Setup
+
+> [!TIP]
+> **Quick start.** Once the tools below are installed: put audio in `recordings/`, run `node scripts/prepare.mjs`,
+> start `node scripts/transcribe.mjs` in the background, then `npm --prefix app run dev` and open
+> http://localhost:5178.
 
 You need a Mac (Apple Silicon recommended) with:
 
@@ -391,6 +451,9 @@ scripts/
 
 ## Privacy
 
+> [!IMPORTANT]
+> Nothing leaves your computer. There is no server, no telemetry and no cloud transcription.
+
 - Recordings, transcripts, flags, your marks and your child's name live only in `data/`, `recordings/` and
   `exports/`. All three are excluded from git.
 - Nothing is sent anywhere. Transcription and analysis run locally. Claude's review reads the transcript text inside
@@ -400,6 +463,10 @@ scripts/
 ---
 
 ## Limits
+
+> [!CAUTION]
+> This tool points you at moments. It does not judge what happened. Always listen yourself before drawing any
+> conclusion.
 
 - **The transcript is rough.** Distant voices, many children talking at once and background noise make it wrong
   often, especially with names. Treat every line as a hint.
@@ -421,3 +488,11 @@ scripts/
 | The shared copy opens blank | Open it from the unzipped folder, not from inside the zip, and keep `assets/` and `data/` next to the HTML file. |
 | No sound in the shared copy | Try Chrome. Make sure the `data/<id>/audio.m4a` files were unzipped. |
 | A joined day won't join | All its recordings must be fully transcribed first. |
+
+---
+
+<div align="center">
+<img src="docs/assets/logo.svg" width="36" height="36" alt="">
+<br>
+<sub><b>אוזן קשבת</b> · built to listen carefully, locally.</sub>
+</div>
