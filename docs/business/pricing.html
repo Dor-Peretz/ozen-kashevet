@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אוזן קשבת · עלויות ותמחור</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#1a1d29; --muted:#6b7080; --line:#e6e8f0;
+    --accent:#5b5bd6; --accent-soft:#ececfd; --good:#18a058; --good-soft:#e7f6ee;
+    --bad:#d03050; --bad-soft:#fdebef; --warn:#c77a00; --warn-soft:#fff4e0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Heebo,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(135deg,#5b5bd6,#7d6af0);color:#fff;padding:28px 24px 64px}
+  header h1{margin:0 0 4px;font-size:28px}
+  header p{margin:0;opacity:.9}
+  main{max-width:1280px;margin:-44px auto 40px;padding:0 16px;display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}
+  @media (max-width:980px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(20,20,50,.04)}
+  .stack{display:flex;flex-direction:column;gap:16px}
+  h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  h3{font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+  .seg{display:flex;background:var(--accent-soft);border-radius:10px;padding:4px;gap:4px;margin-bottom:12px}
+  .seg button{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;font:inherit;cursor:pointer;color:var(--accent);font-weight:600}
+  .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .field{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin:6px 0}
+  .field label{font-size:14px}
+  .field small{display:block;color:var(--muted);font-size:11.5px}
+  input[type=number],select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;text-align:left;direction:ltr}
+  input[type=number]:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .check{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+  .tag{font-size:10.5px;background:var(--warn-soft);color:var(--warn);padding:1px 6px;border-radius:99px;font-weight:600;white-space:nowrap}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media (max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .kpi .l{font-size:12.5px;color:var(--muted)}
+  .kpi .v{font-size:24px;font-weight:700;margin-top:2px;direction:ltr;text-align:right}
+  .kpi .s{font-size:12px;color:var(--muted)}
+  .pos{color:var(--good)} .neg{color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+  th{font-size:12px;color:var(--muted);font-weight:600}
+  td.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+  td input[type=number]{width:84px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+  .pill.g{background:var(--good-soft);color:var(--good)} .pill.b{background:var(--bad-soft);color:var(--bad)} .pill.w{background:var(--warn-soft);color:var(--warn)}
+  .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:6px 0 4px}
+  .bar span{display:block;height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px;vertical-align:middle}
+  .scen{display:flex;gap:8px;flex-wrap:wrap}
+  .scen button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .scen button:hover{border-color:var(--accent);color:var(--accent)}
+  .note{font-size:13.5px;color:#3b3f4f}
+  .note li{margin:4px 0}
+  .alert{background:var(--bad-soft);border:1px solid #f5c2cd;border-radius:12px;padding:12px 14px;font-size:13.5px}
+  svg text{font-family:inherit}
+  .hide{display:none!important}
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>אוזן קשבת · כמה זה עולה ומה לגבות</h1>
+  <p>מחשבון עלויות ותמחור להורים, בשקלים. כל מספר ניתן לשינוי, והכל מחושב מחדש מיד.</p>
+</header>
+
+<main>
+  <!-- ========== INPUTS ========== -->
+  <div class="stack">
+    <div class="card">
+      <h2>מודל עסקי</h2>
+      <div class="seg" id="mode">
+        <button data-m="cloud" class="on">שירות בענן (מנוי)</button>
+        <button data-m="desktop">אפליקציה למחשב</button>
+      </div>
+      <div class="scen">
+        <span class="muted" style="font-size:13px;align-self:center">תרחיש:</span>
+        <button data-s="low">שמרני</button>
+        <button data-s="mid">סביר</button>
+        <button data-s="high">אופטימי</button>
+        <button data-s="reset">איפוס</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>עלות עיבוד לשעת הקלטה</h2>
+      <div class="field"><label>שער דולר (₪ ל-$1)<small>לעדכן לפי השער היום</small></label><input type="number" id="fx" step="0.01"></div>
+
+      <h3>תמלול (Whisper + מודל עברית על GPU)</h3>
+      <div class="field cloud-only"><label>מחיר שעת GPU ($)<small>RunPod L4 Secure: $0.69 · Modal L4: $0.74</small></label><input type="number" id="gpuPrice" step="0.05"></div>
+      <div class="field cloud-only"><label>מהירות (× זמן אמת) <span class="tag">למדוד</span><small>faster-whisper turbo על L4: ‎31.5×. whisper.cpp כנראה איטי יותר</small></label><input type="number" id="gpuSpeed" step="1"></div>
+      <div class="field cloud-only"><label>זמן GPU מבוזבז (%)<small>זמן שהשרת דולק בלי עבודה</small></label><input type="number" id="gpuIdle" step="5"></div>
+      <div class="field cloud-only"><label>איפה רץ התמלול</label>
+        <select id="infra"><option value="serverless">GPU לפי שימוש</option><option value="dedicated">שרת GPU שכור</option><option value="mac">ה-Mac שלי</option></select></div>
+      <div class="field cloud-only infra-ded"><label>שרת שכור ($ לחודש)<small>RunPod L4 Secure: ‎$0.69 × 730 שעות ≈ $504</small></label><input type="number" id="dedUsd" step="10"></div>
+      <div class="field cloud-only infra-mac"><label>מהירות ה-Mac (× זמן אמת) <span class="tag">למדוד</span></label><input type="number" id="macSpeed" step="1"></div>
+      <div class="field cloud-only infra-mac"><label>שעות ביום שה-Mac פנוי</label><input type="number" id="macHours" step="1"></div>
+      <p class="desktop-only muted" style="font-size:13px;margin:4px 0">באפליקציה למחשב התמלול רץ על המחשב של ההורה, ולכן אין לו עלות.</p>
+
+      <h3>סקירה חכמה (Claude API)</h3>
+      <div class="field"><label>מודל</label>
+        <select id="llm">
+          <option value="haiku">Haiku 5.5 · $0.10 / $0.50</option>
+          <option value="sonnet">Sonnet 5.5 · $2 / $10</option>
+          <option value="opus">Opus 5.5 · $4 / $20</option>
+          <option value="none">בלי סקירה חכמה</option>
+        </select></div>
+      <div class="field"><label>טוקנים נכנסים לשעת הקלטה <span class="tag">למדוד</span><small>תמלול + הנחיות</small></label><input type="number" id="tokIn" step="1000"></div>
+      <div class="field"><label>טוקנים יוצאים לשעת הקלטה<small>הסימונים שנכתבים</small></label><input type="number" id="tokOut" step="500"></div>
+
+      <h3>אחסון</h3>
+      <div class="field cloud-only"><label>אחסון ותעבורה (₪ לשעת הקלטה)<small>Cloudflare R2: $0.015 ל-GB לחודש, בלי עלות יציאה. שעת m4a ≈ ‎0.03GB</small></label><input type="number" id="storage" step="0.01"></div>
+    </div>
+
+    <div class="card">
+      <h2>לקוחות ושיווק</h2>
+      <div class="field cloud-only"><label>מנויים פעילים</label><input type="number" id="subs" step="10"></div>
+      <input class="cloud-only" type="range" id="subsR" min="0" max="2000" step="10">
+      <div class="field cloud-only"><label>נטישה חודשית (%)<small>ממוצע B2C לפי Recurly: ‏6.8%. הורים מודאגים כנראה עוזבים מהר יותר</small></label><input type="number" id="churn" step="1"></div>
+      <div class="field cloud-only"><label>אחוז ניצול השעות בחבילה<small>כמה מהשעות שכלולות בחבילה באמת מנוצלות</small></label><input type="number" id="util" step="5"></div>
+      <div class="field desktop-only"><label>רישיונות שנמכרים בחודש</label><input type="number" id="buyers" step="5"></div>
+      <div class="field desktop-only"><label>משתמשים פעילים עם סקירה חכמה</label><input type="number" id="dActive" step="10"></div>
+      <div class="field desktop-only"><label>שעות סקירה למשתמש בחודש</label><input type="number" id="dHours" step="1"></div>
+      <p class="muted" style="font-size:13px;margin:4px 0">אין תקציב שיווק. לקוחות מגיעים רק משיווק אורגני שאתה עושה בעצמך.</p>
+      <div class="field zero-only"><label>שעות שיווק אורגני בחודש<small>פוסטים, קבוצות הורים, כתבים. נספרות לפי ערך שעת העבודה שלך</small></label><input type="number" id="orgHours" step="5"></div>
+      <div class="field"><label>תמיכה ללקוח (דקות לחודש)</label><input type="number" id="supMin" step="5"></div>
+      <div class="field"><label>ערך שעת עבודה שלך (₪)</label><input type="number" id="supRate" step="10"></div>
+    </div>
+
+    <div class="card">
+      <h2>הוצאות קבועות בחודש (₪)</h2>
+      <div class="field"><label>שרתים, אתר, דומיין</label><input type="number" id="fHost" step="50"></div>
+      <div class="field"><label>עו"ד, פרטיות ואבטחת מידע<small>אשתך עו"ד, אז ₪0. אם תצטרכו מומחה פרטיות או סייבר מבחוץ, הוסיפו כאן</small></label><input type="number" id="fLegal" step="100"></div>
+      <div class="field"><label>ביטוח אחריות מקצועית וסייבר</label><input type="number" id="fIns" step="50"></div>
+      <div class="field"><label>רואה חשבון וכלים</label><input type="number" id="fAcc" step="50"></div>
+      <div class="field"><label>מנוי סליקה (Grow)<small>₪69 לחודש + 0.75% לעסקה</small></label><input type="number" id="fPay" step="1"></div>
+      <div class="field desktop-only"><label>חתימת קוד ו-Apple Developer</label><input type="number" id="fSign" step="10"></div>
+      <h3>תשלומים ומיסים</h3>
+      <div class="field"><label>עמלת סליקה (%)</label><input type="number" id="feePct" step="0.1"></div>
+      <div class="field"><label>עמלה קבועה לעסקה (₪)</label><input type="number" id="feeFix" step="0.1"></div>
+      <div class="field"><label>מע"מ (%)</label><input type="number" id="vat" step="1"></div>
+      <label class="check"><input type="checkbox" id="exempt"> עוסק פטור (בלי מע"מ)</label>
+    </div>
+  </div>
+
+  <!-- ========== RESULTS ========== -->
+  <div class="stack">
+    <div class="kpis">
+      <div class="kpi"><div class="l">עלות לשעת הקלטה</div><div class="v" id="kHour"></div><div class="s" id="kHourS"></div></div>
+      <div class="kpi"><div class="l">הכנסה נטו בחודש</div><div class="v" id="kRev"></div><div class="s">אחרי מע"מ ועמלות</div></div>
+      <div class="kpi"><div class="l">רווח בחודש</div><div class="v" id="kProfit"></div><div class="s" id="kProfitS"></div></div>
+      <div class="kpi"><div class="l">נקודת איזון</div><div class="v" id="kBE"></div><div class="s" id="kBES"></div></div>
+    </div>
+
+    <div class="card cloud-only">
+      <h2>חבילות ומחירים (כולל מע"מ)</h2>
+      <table>
+        <thead><tr><th>חבילה</th><th>מחיר ₪</th><th>שעות</th><th>% מהלקוחות</th><th>נטו ללקוח</th><th>עלות בניצול מלא</th><th>רווח גולמי</th><th>מחיר מינימלי*</th></tr></thead>
+        <tbody id="tiers"></tbody>
+        <tfoot><tr><td>ניתוח חד-פעמי (יום)</td>
+          <td><input type="number" id="ooPrice" step="1"></td>
+          <td><input type="number" id="ooHours" step="1"></td>
+          <td><input type="number" id="ooCount" step="5" title="מכירות בחודש"><div class="muted" style="font-size:11px">מכירות/חודש</div></td>
+          <td class="n" id="ooNet"></td><td class="n" id="ooCost"></td><td id="ooMargin"></td><td class="n" id="ooMin"></td></tr></tfoot>
+      </table>
+      <div class="field" style="max-width:360px;margin-top:10px"><label>*יעד רווח גולמי (%)</label><input type="number" id="target" step="5"></div>
+      <p class="muted" style="font-size:12.5px;margin:4px 0 0">"עלות בניצול מלא" היא עלות לקוח שמנצל את כל השעות בחבילה. "מחיר מינימלי" הוא המחיר, כולל מע"מ, שעומד ביעד הרווח הגולמי.</p>
+    </div>
+
+    <div class="card desktop-only">
+      <h2>תמחור האפליקציה (כולל מע"מ)</h2>
+      <div class="field" style="max-width:420px"><label>מחיר רישיון חד-פעמי (₪)</label><input type="number" id="dPrice" step="10"></div>
+      <div class="field" style="max-width:420px"><label>תוספת סקירה חכמה בחודש (₪)<small>0 = כלולה במחיר הרישיון</small></label><input type="number" id="dAddon" step="5"></div>
+      <div id="dTable"></div>
+    </div>
+
+    <div class="card cloud-only">
+      <h2>שרת שכור או GPU לפי שימוש?</h2>
+      <table id="srvTable"></table>
+      <p class="note" id="srvNote"></p>
+      <svg id="srvChart" viewBox="0 0 760 200" width="100%" style="direction:ltr"></svg>
+      <div class="legend"><span><i style="background:#5b5bd6"></i>GPU לפי שימוש</span><span><i style="background:#f0a020"></i>שרת GPU שכור</span><span class="muted">ציר אופקי: שעות הקלטה בחודש</span></div>
+    </div>
+
+    <div class="card">
+      <h2>לאן הולך הכסף (בחודש)</h2>
+      <div class="bar" id="costBar"></div>
+      <div class="legend" id="costLegend"></div>
+      <table style="margin-top:10px"><tbody id="pl"></tbody></table>
+    </div>
+
+    <div class="card">
+      <h2 id="chartTitle">רווח לפי מספר מנויים</h2>
+      <svg id="chart" viewBox="0 0 760 260" width="100%" style="direction:ltr"></svg>
+    </div>
+
+    <div class="card cloud-only">
+      <h2>כלכלת לקוח</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="l">רווח תרומה ללקוח בחודש</div><div class="v" id="uContrib"></div></div>
+        <div class="kpi"><div class="l">משך חיים ממוצע</div><div class="v" id="uLife"></div></div>
+        <div class="kpi"><div class="l">ערך לקוח לאורך זמן (LTV)</div><div class="v" id="uLtv"></div></div>
+        <div class="kpi"><div class="l">נקודת איזון במזומן</div><div class="v" id="uRatio"></div><div class="s">מנויים, בלי ערך הזמן שלך</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>ההמלצה שלי</h2>
+      <div class="alert" style="margin-bottom:12px">
+        <b>⚠️ הסיכון הכי גדול הוא משפטי, לא כספי.</b> הקלטה בגן של שיחות שההורה לא משתתף בהן עלולה להיחשב האזנת סתר. חוץ מזה, המוצר מעבד קולות של ילדים וצוות, וזה מידע רגיש לפי חוק הגנת הפרטיות.
+        לפני שגובים שקל, צריך חוות דעת משפטית. אשתך עו"ד, וזה יתרון גדול: זה צריך להיות הצעד הראשון. ייתכן שזה ישנה את המוצר עצמו, למשל אם ההקלטה צריכה להיות גלויה ובהסכמה, או אם עדיף למכור לגנים ולא להורים.
+      </div>
+      <ul class="note" id="advice"></ul>
+    </div>
+  </div>
+</main>
+
+<script>
+const LLM = { haiku:[0.10,0.50], sonnet:[2,10], opus:[4,20], none:[0,0] };
+
+const DEFAULTS = {
+  mode:'cloud', fx:3.65, gpuPrice:0.69, gpuSpeed:30, gpuIdle:50, llm:'haiku', tokIn:15000, tokOut:2000, storage:0.01,
+  subs:150, churn:10, util:60, buyers:30, dActive:80, dHours:10, cac:0, supMin:10, supRate:150,
+  fHost:250, fLegal:0, fIns:350, fAcc:400, fPay:69, fSign:45, feePct:0.75, feeFix:0, vat:18, exempt:false,
+  ooPrice:39, ooHours:8, ooCount:40, target:70,
+  infra:'serverless', dedUsd:504, macSpeed:5, macHours:10, zeroMkt:true, orgHours:20,
+  dPrice:249, dAddon:19,
+  tiers:[
+    {name:'בסיסי', price:39, hours:10, share:40},
+    {name:'משפחתי', price:69, hours:30, share:45},
+    {name:'מורחב', price:119, hours:80, share:15},
+  ],
+};
+const SCEN = {
+  low:{subs:40, churn:20, ooCount:15, buyers:10, dActive:20},
+  mid:{subs:150, churn:10, ooCount:40, buyers:30, dActive:80},
+  high:{subs:600, churn:7, ooCount:120, buyers:90, dActive:300},
+};
+
+let S = load(); S.zeroMkt = true; S.cac = 0;
+function load(){ try{ const s = JSON.parse(localStorage.getItem('ozen-pricing')); if(s) return {...structuredClone(DEFAULTS), ...s}; }catch(e){} return structuredClone(DEFAULTS); }
+function save(){ localStorage.setItem('ozen-pricing', JSON.stringify(S)); }
+
+const ils = (v, d=0) => (v<0?'-':'') + '₪' + Math.abs(v).toLocaleString('he-IL',{maximumFractionDigits:d, minimumFractionDigits:d});
+const pct = v => isFinite(v) ? Math.round(v*100) + '%' : '—';
+const $ = id => document.getElementById(id);
+
+const NUM_IDS = ['fx','gpuPrice','gpuSpeed','gpuIdle','tokIn','tokOut','storage','subs','churn','util','buyers','dActive','dHours','supMin','supRate','fHost','fLegal','fIns','fAcc','fPay','fSign','feePct','feeFix','vat','ooPrice','ooHours','ooCount','target','dPrice','dAddon','dedUsd','macSpeed','macHours','orgHours'];
+
+function bind(){
+  NUM_IDS.forEach(id => { const el=$(id); el.value=S[id]; el.oninput=()=>{ S[id]=+el.value||0; if(id==='subs') $('subsR').value=S.subs; render(); }; });
+  $('subsR').value=S.subs; $('subsR').oninput=e=>{ S.subs=+e.target.value; $('subs').value=S.subs; render(); };
+  $('llm').value=S.llm; $('llm').onchange=e=>{ S.llm=e.target.value; render(); };
+  $('exempt').checked=S.exempt; $('exempt').onchange=e=>{ S.exempt=e.target.checked; render(); };
+  $('infra').value=S.infra; $('infra').onchange=e=>{ S.infra=e.target.value; render(); };
+  document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{ S.mode=b.dataset.m; render(); });
+  document.querySelectorAll('.scen button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.s==='reset'){ S=structuredClone(DEFAULTS); } else Object.assign(S, SCEN[b.dataset.s]);
+    bind(); render();
+  });
+}
+
+// net received from one sale with price incl. VAT
+const net = p => p<=0 ? 0 : p/(S.exempt?1:1+S.vat/100) - p*S.feePct/100 - S.feeFix;
+// price incl. VAT needed to receive `n` net
+const priceFor = n => (n + S.feeFix) / (1/(S.exempt?1:1+S.vat/100) - S.feePct/100);
+
+function costs(){
+  const [pin,pout] = LLM[S.llm];
+  const llm = (S.tokIn/1e6*pin + S.tokOut/1e6*pout) * S.fx;
+  const gpu = S.mode==='cloud' && S.infra==='serverless' ? S.gpuPrice / Math.max(S.gpuSpeed,0.1) * (1+S.gpuIdle/100) * S.fx : 0;
+  const sto = S.mode==='cloud' ? S.storage : 0;
+  return { gpu, llm, sto, hour: gpu+llm+sto, support: S.supMin/60*S.supRate };
+}
+
+function model(subs = S.subs, buyers = S.buyers){
+  const c = costs();
+  const baseFixed = S.fHost + S.fLegal + S.fIns + S.fAcc + S.fPay + (S.mode==='desktop'? S.fSign : 0);
+  const cac = S.zeroMkt ? 0 : S.cac, orgCost = S.zeroMkt ? S.orgHours*S.supRate : 0;
+  if(S.mode==='cloud'){
+    const audio = subs*S.tiers.reduce((a,t)=>a+t.share/100*t.hours*S.util/100,0) + S.ooCount*S.ooHours;
+    const inf = infra(audio);
+    const fixed = baseFixed + inf.monthly;
+    let rev=0, proc=0, sup=0;
+    const tiers = S.tiers.map(t=>{
+      const n = subs*t.share/100, r = net(t.price), costFull = t.hours*c.hour + c.support;
+      const costReal = t.hours*S.util/100*c.hour;
+      rev += n*r; proc += n*costReal; sup += n*c.support;
+      return {...t, n, r, costFull, margin:(r-costFull)/r, min: priceFor(costFull/(1-S.target/100))};
+    });
+    const oo = { r:net(S.ooPrice), cost:S.ooHours*c.hour + c.support/2 };
+    oo.margin = (oo.r-oo.cost)/oo.r; oo.min = priceFor(oo.cost/(1-S.target/100));
+    rev += S.ooCount*oo.r; proc += S.ooCount*S.ooHours*c.hour; sup += S.ooCount*c.support/2;
+    const mkt = orgCost + cac*(subs*S.churn/100 + S.ooCount*0.5);
+    const profit = rev - proc - sup - mkt - fixed;
+    const shareSum = S.tiers.reduce((a,t)=>a+t.share,0)||1;
+    const contrib = S.tiers.reduce((a,t)=>a+t.share/shareSum*(net(t.price)-t.hours*S.util/100*c.hour-c.support),0);
+    const ooContrib = S.ooCount*(oo.r-oo.cost) - cac*S.ooCount*0.5;
+    const perSub = contrib - cac*S.churn/100;
+    const be = perSub>0 ? Math.max(0,(fixed+orgCost-ooContrib)/perSub) : Infinity;
+    const cash = profit + sup + orgCost;
+    return {c, tiers, oo, rev, proc, sup, mkt, fixed, profit, contrib, be, audio, inf, cash};
+  } else {
+    const fixed = baseFixed;
+    const licNet = net(S.dPrice), addNet = net(S.dAddon);
+    const rev = buyers*licNet + S.dActive*addNet;
+    const proc = S.dActive*S.dHours*c.llm;
+    const sup = buyers*c.support + S.dActive*c.support*0.3;
+    const mkt = orgCost + cac*buyers;
+    const profit = rev - proc - sup - mkt - fixed;
+    const perBuyer = licNet - c.support - cac;
+    const activeContrib = S.dActive*(addNet - S.dHours*c.llm - c.support*0.3);
+    const be = perBuyer>0 ? Math.max(0,(fixed+orgCost-activeContrib)/perBuyer) : Infinity;
+    const cash = profit + sup + orgCost;
+    return {c, rev, proc, sup, mkt, fixed, profit, be, licNet, addNet, cash};
+  }
+}
+
+function render(){
+  save();
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on', b.dataset.m===S.mode));
+  document.querySelectorAll('.cloud-only').forEach(e=>e.classList.toggle('hide', S.mode!=='cloud'));
+  document.querySelectorAll('.desktop-only').forEach(e=>e.classList.toggle('hide', S.mode!=='desktop'));
+  $('vat').disabled = S.exempt;
+  document.querySelectorAll('.zero-only').forEach(e=>e.classList.toggle('hide', !S.zeroMkt));
+  document.querySelectorAll('.paid-only').forEach(e=>e.classList.toggle('hide', S.zeroMkt));
+  document.querySelectorAll('.infra-ded').forEach(e=>e.classList.toggle('hide', S.mode!=='cloud'||S.infra!=='dedicated'));
+  document.querySelectorAll('.infra-mac').forEach(e=>e.classList.toggle('hide', S.mode!=='cloud'||S.infra!=='mac'));
+  const m = model();
+  const c = m.c;
+
+  $('kHour').textContent = ils(c.hour,2);
+  $('kHourS').textContent = S.mode==='cloud' ? `תמלול ${ils(c.gpu,2)} · סקירה ${ils(c.llm,2)} · אחסון ${ils(c.sto,2)}` : `סקירה חכמה בלבד: ${ils(c.llm,2)}`;
+  $('kRev').textContent = ils(m.rev);
+  $('kProfit').textContent = ils(m.profit); $('kProfit').className='v '+(m.profit>=0?'pos':'neg');
+  $('kProfitS').textContent = `בשנה: ${ils(m.profit*12)} · במזומן, בלי ערך הזמן שלך: ${ils(m.cash)} בחודש`;
+  $('kBE').textContent = isFinite(m.be) ? Math.ceil(m.be).toLocaleString('he-IL') : 'אין';
+  $('kBES').textContent = S.mode==='cloud' ? 'מנויים פעילים' : 'רישיונות בחודש';
+
+  if(S.mode==='cloud'){
+    $('tiers').innerHTML = m.tiers.map((t,i)=>`<tr>
+      <td><b>${t.name}</b></td>
+      <td><input type="number" data-i="${i}" data-k="price" value="${t.price}"></td>
+      <td><input type="number" data-i="${i}" data-k="hours" value="${t.hours}"></td>
+      <td><input type="number" data-i="${i}" data-k="share" value="${t.share}"></td>
+      <td class="n">${ils(t.r,1)}</td><td class="n">${ils(t.costFull,1)}</td>
+      <td>${badge(t.margin)}</td><td class="n">${ils(t.min)}</td></tr>`).join('');
+    $('tiers').querySelectorAll('input').forEach(el=>el.oninput=()=>{ S.tiers[el.dataset.i][el.dataset.k]=+el.value||0; renderKeepFocus(el); });
+    $('ooNet').textContent=ils(m.oo.r,1); $('ooCost').textContent=ils(m.oo.cost,1);
+    $('ooMargin').innerHTML=badge(m.oo.margin); $('ooMin').textContent=ils(m.oo.min);
+    const life = S.churn>0 ? 100/S.churn : Infinity, ltv = m.contrib*life;
+    $('uContrib').textContent=ils(m.contrib,1);
+    $('uLife').textContent= isFinite(life) ? life.toFixed(1)+' חודשים' : '∞';
+    $('uLtv').textContent= isFinite(ltv) ? ils(ltv) : '∞';
+    const cashBE = m.fixed/(m.contrib + c.support); $('uRatio').textContent = cashBE>0&&isFinite(cashBE) ? Math.ceil(cashBE) : '—';
+  } else {
+    const firstYear = m.licNet;
+    $('dTable').innerHTML = `<table><tr><th></th><th>נטו</th><th>עלות</th><th>רווח גולמי</th></tr>
+      <tr><td>רישיון</td><td class="n">${ils(m.licNet,1)}</td><td class="n">${ils(c.support,1)}</td><td>${badge((m.licNet-c.support)/m.licNet)}</td></tr>
+      <tr><td>סקירה חכמה בחודש</td><td class="n">${ils(m.addNet,1)}</td><td class="n">${ils(S.dHours*c.llm+c.support*0.3,1)}</td><td>${m.addNet>0?badge((m.addNet-S.dHours*c.llm-c.support*0.3)/m.addNet):'<span class="pill w">כלולה</span>'}</td></tr></table>`;
+  }
+
+  // cost breakdown
+  const parts = [
+    ['עיבוד (GPU + AI + אחסון)', m.proc, '#7d6af0'],
+    ['תמיכה (הזמן שלך)', m.sup, '#f0a020'],
+    [S.zeroMkt?'שיווק אורגני (הזמן שלך)':'שיווק ורכישת לקוחות', m.mkt, '#e05a7a'],
+    ['קבועות'+(m.inf&&m.inf.monthly?' (כולל שרת)':''), m.fixed, '#8a90a6'],
+  ];
+  const tot = parts.reduce((a,p)=>a+p[1],0)||1;
+  $('costBar').innerHTML = parts.map(p=>`<span style="width:${p[1]/tot*100}%;background:${p[2]}"></span>`).join('');
+  $('costLegend').innerHTML = parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} · ${pct(p[1]/tot)}</span>`).join('');
+  $('pl').innerHTML = [['הכנסה נטו', m.rev], ...parts.map(p=>['− '+p[0], -p[1]]), ['רווח', m.profit]]
+    .map(([l,v],i,a)=>`<tr${i===a.length-1?' style="font-weight:700"':''}><td>${l}</td><td class="n ${i===a.length-1?(v>=0?'pos':'neg'):''}">${ils(v)}</td></tr>`).join('');
+
+  chart(m);
+  if(S.mode==='cloud') servers(m);
+  advice(m);
+}
+
+function renderKeepFocus(el){ const i=el.dataset.i,k=el.dataset.k; render(); const n=document.querySelector(`#tiers input[data-i="${i}"][data-k="${k}"]`); if(n){ n.focus(); const v=n.value; n.value=''; n.value=v; } }
+
+const srvPerHour = () => S.gpuPrice/Math.max(S.gpuSpeed,0.1)*(1+S.gpuIdle/100)*S.fx;
+const dedCap = () => 730*S.gpuSpeed;
+const macCap = () => S.macSpeed*S.macHours*30;
+function infra(audio){
+  if(S.infra==='dedicated'){ const n=Math.max(1,Math.ceil(audio/dedCap())); return {monthly:n*S.dedUsd*S.fx, servers:n}; }
+  return {monthly:0, servers:0};
+}
+function servers(m){
+  const a = m.audio, cross = S.dedUsd*S.fx/srvPerHour();
+  const rows = [
+    ['GPU לפי שימוש', a*srvPerHour(), 'ללא הגבלה', 'משלמים רק על דקות עבודה. אין עלות כשאין לקוחות.'],
+    ['שרת GPU שכור', Math.max(1,Math.ceil(a/dedCap()))*S.dedUsd*S.fx, Math.round(dedCap()).toLocaleString('he-IL')+' שעות לשרת', 'מחיר קבוע. אפשר שרת בישראל, וזו נקודה חזקה לפרטיות.'],
+    ['ה-Mac שלי', 0, Math.round(macCap()).toLocaleString('he-IL')+' שעות', a>macCap()?'<b class="neg">לא מספיק לנפח הנוכחי</b>':'חינם, אבל ה-Mac צריך להיות דלוק, ואין גיבוי אם הוא נופל.'],
+  ];
+  const best = rows.filter(r=>r[0]!=='ה-Mac שלי'||a<=macCap()).reduce((x,y)=>y[1]<x[1]?y:x);
+  $('srvTable').innerHTML = `<tr><th>אפשרות</th><th>עלות בחודש</th><th>לשעת הקלטה</th><th>קיבולת</th><th></th></tr>` +
+    rows.map(r=>`<tr${r===best?' style="background:var(--good-soft)"':''}><td><b>${r[0]}</b>${r===best?' <span class="pill g">הכי זול</span>':''}</td><td class="n">${ils(r[1])}</td><td class="n">${a?ils(r[1]/a,2):'—'}</td><td>${r[2]}</td><td style="font-size:12.5px">${r[3]}</td></tr>`).join('');
+  $('srvNote').innerHTML = `הנפח הנוכחי הוא ${Math.round(a).toLocaleString('he-IL')} שעות הקלטה בחודש. שרת שכור משתלם מ-<b>${Math.round(cross).toLocaleString('he-IL')}</b> שעות בחודש, כלומר בערך ${Math.round(cross/Math.max(a/Math.max(S.subs,1),1)).toLocaleString('he-IL')} מנויים. עד אז, GPU לפי שימוש זול יותר.`;
+  // chart
+  const xmax = Math.max(cross*1.8, a*1.3, 100), W=760,H=200,L=70,R=20,T=12,B=30;
+  const f1 = x=>x*srvPerHour(), f2 = x=>Math.max(1,Math.ceil(x/dedCap()))*S.dedUsd*S.fx;
+  const ymax = Math.max(f1(xmax), f2(xmax))*1.05;
+  const sx=x=>L+(W-L-R)*x/xmax, sy=y=>T+(H-T-B)*(1-y/ymax);
+  let g='';
+  for(let k=0;k<=4;k++){ const y=ymax*k/4; g+=`<line x1="${L}" x2="${W-R}" y1="${sy(y)}" y2="${sy(y)}" stroke="#eef0f5"/><text x="${L-8}" y="${sy(y)+4}" font-size="11" fill="#6b7080" text-anchor="end">${ils(y)}</text>`; }
+  for(let k=0;k<=5;k++){ const x=xmax*k/5; g+=`<text x="${sx(x)}" y="${H-10}" font-size="11" fill="#6b7080" text-anchor="middle">${Math.round(x).toLocaleString()}</text>`; }
+  const path=f=>{ let d=''; for(let i=0;i<=120;i++){ const x=xmax*i/120; d+=(i?'L':'M')+sx(x).toFixed(1)+','+sy(f(x)).toFixed(1);} return d; };
+  g+=`<path d="${path(f1)}" fill="none" stroke="#5b5bd6" stroke-width="2.5"/><path d="${path(f2)}" fill="none" stroke="#f0a020" stroke-width="2.5"/>`;
+  g+=`<line x1="${sx(cross)}" x2="${sx(cross)}" y1="${T}" y2="${H-B}" stroke="#18a058" stroke-dasharray="4 4"/><text x="${sx(cross)+4}" y="${T+12}" font-size="11" fill="#18a058">נקודת מעבר</text>`;
+  g+=`<line x1="${sx(a)}" x2="${sx(a)}" y1="${T}" y2="${H-B}" stroke="#1a1d29" stroke-dasharray="2 3"/><text x="${sx(a)+4}" y="${H-B-6}" font-size="11">היום</text>`;
+  $('srvChart').innerHTML=g;
+}
+
+function badge(m){
+  if(!isFinite(m)) return '<span class="pill b">—</span>';
+  const cls = m>=S.target/100 ? 'g' : m>=0.4 ? 'w' : 'b';
+  return `<span class="pill ${cls}">${pct(m)}</span>`;
+}
+
+function chart(m){
+  const cloud = S.mode==='cloud';
+  $('chartTitle').textContent = cloud ? 'רווח חודשי לפי מספר מנויים' : 'רווח חודשי לפי רישיונות שנמכרים בחודש';
+  const cur = cloud ? S.subs : S.buyers;
+  const xmax = Math.max(50, Math.ceil(Math.max(cur*1.6, isFinite(m.be)?m.be*2:0, cloud?300:60)/10)*10);
+  const N=60, pts=[];
+  for(let i=0;i<=N;i++){ const x=xmax*i/N; pts.push([x, cloud? model(x).profit : model(S.subs,x).profit]); }
+  const ys = pts.map(p=>p[1]); let ymin=Math.min(0,...ys), ymax=Math.max(0,...ys); if(ymax===ymin) ymax=ymin+1;
+  const W=760,H=260,L=70,R=20,T=16,B=34;
+  const sx = x=>L+(W-L-R)*x/xmax, sy = y=>T+(H-T-B)*(1-(y-ymin)/(ymax-ymin));
+  let g='';
+  for(let k=0;k<=4;k++){ const y=ymin+(ymax-ymin)*k/4; g+=`<line x1="${L}" x2="${W-R}" y1="${sy(y)}" y2="${sy(y)}" stroke="#eef0f5"/><text x="${L-8}" y="${sy(y)+4}" font-size="11" fill="#6b7080" text-anchor="end">${ils(y)}</text>`; }
+  for(let k=0;k<=5;k++){ const x=xmax*k/5; g+=`<text x="${sx(x)}" y="${H-12}" font-size="11" fill="#6b7080" text-anchor="middle">${Math.round(x)}</text>`; }
+  g+=`<line x1="${L}" x2="${W-R}" y1="${sy(0)}" y2="${sy(0)}" stroke="#1a1d29" stroke-width="1"/>`;
+  const d = pts.map((p,i)=>(i?'L':'M')+sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join('');
+  g+=`<path d="${d}" fill="none" stroke="#5b5bd6" stroke-width="2.5"/>`;
+  if(isFinite(m.be) && m.be<=xmax) g+=`<line x1="${sx(m.be)}" x2="${sx(m.be)}" y1="${T}" y2="${H-B}" stroke="#18a058" stroke-dasharray="4 4"/><text x="${sx(m.be)+4}" y="${T+12}" font-size="11" fill="#18a058">איזון: ${Math.ceil(m.be)}</text>`;
+  const cy = cloud? m.profit : m.profit;
+  g+=`<circle cx="${sx(cur)}" cy="${sy(cy)}" r="5" fill="${cy>=0?'#18a058':'#d03050'}"/><text x="${sx(cur)}" y="${sy(cy)-10}" font-size="11" text-anchor="middle" fill="#1a1d29">היום: ${ils(cy)}</text>`;
+  $('chart').innerHTML = g;
+}
+
+function advice(m){
+  const c=m.c, out=[];
+  if(S.mode==='cloud'){
+    const worst = m.tiers.filter(t=>t.margin<S.target/100);
+    out.push(`עלות שעת הקלטה היא ${ils(c.hour,2)}, ויום גן של 8 שעות עולה בערך ${ils(c.hour*8,1)}. עלות העיבוד זניחה ביחס למחיר, ולכן התמחור צריך לשקף את הערך להורה ואת השקט הנפשי שלו, לא את העלות.`);
+    if(S.llm!=='haiku' && S.llm!=='none') out.push(`מודל ${S.llm==='sonnet'?'Sonnet':'Opus'} מעלה את עלות השעה ל-${ils(c.llm,2)} לסקירה לבד. כדאי לבדוק אם Haiku 5.5 מספיק טוב בסימונים, כי הוא זול פי 20 ויותר.`);
+    if(worst.length) out.push(`החבילות ${worst.map(t=>t.name).join(', ')} מתחת ליעד הרווח הגולמי כשמנצלים אותן עד הסוף. אפשר להעלות מחיר או להוריד שעות. המחיר המינימלי מופיע בטבלה.`);
+    out.push(`הוצאות קבועות: ${ils(m.fixed)} בחודש. שיווק ותמיכה עולים יותר מהן. נקודת האיזון כרגע: ${isFinite(m.be)?Math.ceil(m.be)+' מנויים':'לא מגיעים אליה, כי עלות רכישת הלקוח גבוהה מהרווח ממנו'}.`);
+    out.push(`הורה מודאג קונה בדרך כלל ברגע של חשש. לכן כדאי לפתוח ב<b>ניתוח חד-פעמי של יום</b> במחיר ${ils(S.ooPrice)}, ואחריו להציע מנוי. כך עלות רכישת הלקוח יורדת, וחלק מהקונים יהפכו למנויים.`);
+    out.push(`עם נטישה של ${S.churn}%, לקוח נשאר בממוצע ${(100/Math.max(S.churn,1)).toFixed(1)} חודשים. כל אחוז נטישה שיורד שווה יותר מהעלאת מחיר. דוח שבועי קצר במייל ("השבוע לא נמצא משהו חריג") עוזר להורים להישאר.`);
+  } else {
+    out.push(`באפליקציה למחשב העלות למכירה כמעט אפסית, כי התמלול רץ אצל ההורה. מצד שני, צריך מחשב חזק (Mac עם Apple Silicon או PC טוב) והתקנה. זה מקטין מאוד את קהל ההורים שיכולים להשתמש בה.`);
+    out.push(`תוספת סקירה חכמה של ${ils(S.dAddon)} בחודש מייצרת הכנסה חוזרת. בלי הכנסה חוזרת, כל חודש מתחיל מאפס ותלוי במכירות חדשות.`);
+    out.push(`נקודת האיזון: ${isFinite(m.be)?Math.ceil(m.be)+' רישיונות בחודש':'לא מגיעים אליה במחירים האלה'}.`);
+  }
+  if(S.zeroMkt) out.push(`אין תקציב שיווק, ולכן כל לקוח מגיע מהזמן שלך: ${S.orgHours} שעות בחודש, ששוות ${ils(S.orgHours*S.supRate)}. במזומן זה לא עולה כלום, אבל הצמיחה איטית יותר. כדאי להוריד את מספר המנויים לתרחיש השמרני. התוכנית המלאה נמצאת בתוכנית העסקית.`);
+  out.push(`המספרים שמסומנים "הנחה" או "למדוד" הם הערכות שלי. כדאי למדוד אותם על ההקלטות האמיתיות (זמן GPU וטוקנים לשעה) ולבדוק מחירים מול הספקים לפני החלטה.`);
+  $('advice').innerHTML = out.map(t=>`<li>${t}</li>`).join('');
+}
+
+bind(); render();
+</script>
+</body>
+</html>

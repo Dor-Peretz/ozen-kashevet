@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אוזן קשבת · תוכנית עסקית</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#1a1d29;--muted:#6b7080;--line:#e6e8f0;--accent:#5b5bd6;--accent-soft:#ececfd;--good:#18a058;--good-soft:#e7f6ee;--bad:#d03050;--bad-soft:#fdebef;--warn:#c77a00;--warn-soft:#fff4e0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Heebo,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  header{background:linear-gradient(135deg,#5b5bd6,#7d6af0);color:#fff;padding:32px 24px 70px}
+  header h1{margin:0 0 6px;font-size:30px} header p{margin:0;opacity:.92}
+  nav{max-width:1000px;margin:-50px auto 0;padding:0 16px}
+  nav .card{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
+  nav a{color:var(--accent);text-decoration:none} nav a:hover{text-decoration:underline}
+  main{max-width:1000px;margin:16px auto 48px;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+  h2{margin:0 0 10px;font-size:20px} h3{font-size:15px;margin:16px 0 6px}
+  p{margin:6px 0} ul{margin:6px 0;padding-inline-start:20px} li{margin:3px 0}
+  .verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+  @media(max-width:760px){.verdict,.kpis{grid-template-columns:1fr 1fr!important}}
+  .v{border-radius:12px;padding:12px 14px}
+  .v b{display:block;font-size:13px} .v span{font-size:22px;font-weight:700}
+  .g{background:var(--good-soft);color:#0f6b3b} .w{background:var(--warn-soft);color:#8a5400} .r{background:var(--bad-soft);color:#9b1c38}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th{font-size:12px;color:var(--muted);font-weight:600}
+  td.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  sup a{color:var(--accent);text-decoration:none;font-size:11px}
+  .src{font-size:12.5px;color:var(--muted)} .src li{word-break:break-all}
+  .callout{border-radius:12px;padding:12px 16px;margin:10px 0;font-size:14.5px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .kpi .l{font-size:12px;color:var(--muted)} .kpi .x{font-size:21px;font-weight:700;direction:ltr;text-align:right}
+  .field{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin:5px 0;font-size:14px}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:0 24px} @media(max-width:760px){.controls{grid-template-columns:1fr}}
+  input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;direction:ltr;text-align:left}
+  .pos{color:var(--good)} .neg{color:var(--bad)} .muted{color:var(--muted)}
+  .tag{font-size:11px;background:var(--warn-soft);color:var(--warn);padding:1px 6px;border-radius:99px;font-weight:600}
+  .week{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:14px}
+  .week b{color:var(--accent)}
+  a.btn{display:inline-block;background:var(--accent);color:#fff;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>אוזן קשבת · תוכנית עסקית</h1>
+  <p>האם אפשר להפוך את הכלי לעסק שמוכר להורים מודאגים בישראל? מבוסס על נתונים אמיתיים, נכון ל-7 בדצמבר 2026. כל מספר מקושר למקור.</p>
+</header>
+<nav><div class="card">
+  <a href="#summary">תקציר</a><a href="#problem">בעיה וביקוש</a><a href="#market">גודל שוק</a><a href="#legal">משפטי</a>
+  <a href="#competition">מתחרים</a><a href="#product">מוצר ותמחור</a><a href="#costs">עלויות</a><a href="#marketing">שיווק בתקציב אפס</a>
+  <a href="#forecast">תחזית 12 חודשים</a><a href="#risks">סיכונים</a><a href="#decision">החלטה</a><a href="#sources">מקורות</a>
+  <a href="pricing.html">← מחשבון התמחור</a>
+</div></nav>
+
+<main>
+<section class="card" id="summary">
+  <h2>תקציר: כן, כעסק צדדי קטן. לא כסטארט-אפ.</h2>
+  <p>העלויות נמוכות מאוד: עיבוד יום גן שלם (8 שעות) עולה כ-₪1.2, הייעוץ המשפטי עולה ₪0, ואין תקציב שיווק. ההוצאות הקבועות הן כ-₪1,114 בחודש, ולכן במזומן מגיעים לאיזון כבר בכ-22 מנויים.
+  מצד שני, זה שוק נישה שמבוסס על אמון, ולקוחות בו עוזבים מהר. בתרחיש סביר ההכנסה היא <b>אלפי שקלים בחודש, לא עשרות אלפים</b>.</p>
+  <div class="verdict">
+    <div class="v g"><b>עלויות</b><span>נמוכות מאוד</span><div>₪0.15 לשעת הקלטה, ₪1,114 קבועות בחודש. שיווק ומשפטי: ₪0</div></div>
+    <div class="v w"><b>משפטי</b><span>אפשרי, עם תנאים</span><div>הנחיית הפרקליטות מגינה על הורה שמקליט את ילדו, אבל לא על כל הקלטה</div></div>
+    <div class="v w"><b>שוק</b><span>נישה עם ביקוש אמיתי</span><div>כ-886 אלף ילדים במסגרות, ומקרים שנחשפו בזכות הקלטה של הורים</div></div>
+  </div>
+  <div class="callout g" style="margin-top:12px"><b>ההמלצה:</b> לבנות את המוצר כ<b>אפליקציה שמעבדת על המחשב של ההורה</b>, עם סקירה חכמה בענן במנוי.
+  ככה החברה לא מחזיקה הקלטות, וזה מקטין מאוד את הסיכון המשפטי והפרטיותי. חוץ מזה, "ההקלטות לא יוצאות מהמחשב שלכם" הוא בדיוק המסר שהורה מודאג צריך לשמוע.
+  להתחיל עם 20 הורים בחינם, ולגבות כסף רק אחרי שאשתך בודקת את הנקודות המשפטיות למטה.</div>
+</section>
+
+<section class="card" id="problem">
+  <h2>הבעיה והביקוש</h2>
+  <ul>
+    <li>פעוטות עד גיל 3 לא יכולים לספר מה קרה להם. כ-75% מתיקי המשטרה על אלימות נגד ילדים במסגרות לגיל הרך עסקו בילדים מעל גיל 3. רק כ-20% מהתיקים בשנים 2017–2021 הגיעו לכתב אישום.<sup><a href="#s6">[6]</a></sup></li>
+    <li>חוק המצלמות (2018) מחייב מצלמות במעונות של 7 פעוטות ומעלה, אבל אסור לצפות בצילומים בלי צו או היתר בחוק. גני ילדים לגילאי 3–6 לא כלולים בחוק בכלל.<sup><a href="#s7">[7]</a></sup> כלומר, להורה אין היום דרך לשמוע מה קורה לילד שלו בגן.</li>
+    <li>הורים כבר עושים את זה לבד: התעללות נחשפה בעזרת מקליט שהורים הטמינו בנתניה, בלוד ובחולון, וכתבי אישום הוגשו.<sup><a href="#s9">[9]</a></sup> ב-2023 גננת אף ביקשה מהורים לכבות מכשירי הקלטה, וזה מראה שהתופעה נפוצה.<sup><a href="#s10">[10]</a></sup></li>
+    <li><b>הכאב שהמוצר פותר:</b> הורה שמקליט 8 שעות לא מסוגל להאזין לכולן. המוצר מצמצם את 8 השעות לכמה דקות שכדאי לשמוע.</li>
+  </ul>
+  <p class="muted">לא נמצא: כמה הורים מקליטים את ילדיהם, ומספר שנתי ארצי של דיווחים על התעללות.</p>
+</section>
+
+<section class="card" id="market">
+  <h2>גודל שוק</h2>
+  <table>
+    <tr><th>נתון</th><th>מספר</th><th>מקור</th></tr>
+    <tr><td>ילדים בגילאי 0–3 (סוף 2024)</td><td class="n">543,000</td><td>מרכז המחקר של הכנסת<sup><a href="#s1">[1]</a></sup></td></tr>
+    <tr><td>מתוכם במסגרת כלשהי (הערכה)</td><td class="n">~64% ≈ 348,000</td><td>שם<sup><a href="#s1">[1]</a></sup></td></tr>
+    <tr><td>מעונות מפוקחים, ופעוטות בהם (תשפ"ה)</td><td class="n">~5,200 · 216,000</td><td>שם<sup><a href="#s1">[1]</a></sup></td></tr>
+    <tr><td>ילדים בגני ילדים, גילאי 3–6 (תשפ"ה)</td><td class="n">~538,000</td><td>משרד החינוך<sup><a href="#s3">[3]</a></sup> <span class="tag">לא אומת</span></td></tr>
+    <tr><td>לידות ב-2025</td><td class="n">183,678</td><td>הלמ"ס<sup><a href="#s4">[4]</a></sup> <span class="tag">לא אומת</span></td></tr>
+  </table>
+  <p>בסך הכל, כ-<b>886,000 ילדים</b> בגילאי 0–6 נמצאים במסגרת. רק מעט מההורים שלהם יקליטו ויקנו מוצר כזה. האחוז הבא הוא הנחה שלי, ואפשר לשנות אותו:</p>
+  <div class="controls">
+    <div class="field"><label>אחוז הילדים שההורים שלהם ישלמו</label><input type="number" id="mShare" value="0.05" step="0.01"></div>
+    <div class="field"><label>הכנסה נטו ממנוי בחודש (₪)</label><input type="number" id="mArpu" value="54" step="1"></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">מנויים משלמים</div><div class="x" id="mSubs"></div></div>
+    <div class="kpi"><div class="l">הכנסה בחודש</div><div class="x" id="mRev"></div></div>
+    <div class="kpi"><div class="l">הכנסה בשנה</div><div class="x" id="mYear"></div></div>
+    <div class="kpi"><div class="l">פי כמה מנקודת האיזון במזומן</div><div class="x" id="mBE"></div></div>
+  </div>
+  <p class="muted">גם ב-0.05%, כלומר הורה אחד מכל 2,000, יוצאים בערך 440 מנויים. זה הרבה מעל נקודת האיזון, אבל עדיין עסק קטן. אם רוצים לגדול מעבר לזה, צריך לצאת לשווקים נוספים, ואז גם להחליף את מודל התמלול לשפות אחרות.</p>
+</section>
+
+<section class="card" id="legal">
+  <h2>משפטי: לבדיקה של אשתך, לפני שגובים שקל</h2>
+  <div class="callout w">זה סיכום של מקורות, לא ייעוץ משפטי. כל הנקודות כאן הן לבדיקה של אשתך.</div>
+  <h3>מה עובד לטובתנו</h3>
+  <ul>
+    <li><b>חוק האזנת סתר:</b> האזנה היא עבירה רק כשאף צד לשיחה לא מסכים לה. העונש הוא עד 5 שנות מאסר.<sup><a href="#s11">[11]</a></sup></li>
+    <li><b>הנחיית פרקליט המדינה 2.35 (2017):</b> הורה של קטין יכול להסכים להקלטה בשם הילד. כשההקלטה מתעדת שיחות שהילד צד להן, או דברים שמופנים אליו, "ניתן לקבוע כי לא מתקיימת האזנת סתר כלל". גם הורה שפעל בתום לב, בגלל סימנים אמיתיים ובאופן מידתי, "ככלל" לא יועמד לדין.<sup><a href="#s12">[12]</a></sup></li>
+    <li><b>פסיקה:</b> בית משפט השלום דחה תביעה של ₪100,000 שסייעת הגישה נגד הורים שהקליטו. השופט קבע שההורים פעלו בתום לב, מתוך חובתם להגן על הילד.<sup><a href="#s14">[14]</a></sup></li>
+  </ul>
+  <h3>מה עובד נגדנו</h3>
+  <ul>
+    <li>ההנחיה היא מדיניות של הפרקליטות, לא חוק. שיחות בין אנשי צוות, או בין ילדים אחרים, לא מכוסות בה באופן ברור. ב-2023 הוגשה הצעת חוק שנועדה להתיר הקלטה כזו במפורש, וזה מראה שהמצב היום לא ברור. לא מצאתי אם ההצעה עברה.<sup><a href="#s13">[13]</a></sup></li>
+    <li>החוק מטיל עונש גם על <b>שימוש</b> בחומר מהאזנת סתר אסורה. חברה שמעבדת הקלטה פסולה עלולה להיחשף.<sup><a href="#s11">[11]</a></sup> לא מצאתי חוות דעת או פסיקה על צד שלישי שמעבד הקלטות כאלה.</li>
+    <li><b>תיקון 13 לחוק הגנת הפרטיות</b> (בתוקף מאוגוסט 2025): ייתכן שתידרש ממונה הגנת פרטיות למי שמעבד מידע רגיש בהיקף ניכר. יש גם קנסות גבוהים, ופיצוי של עד ₪10,000 על הפרה בלי הוכחת נזק.<sup><a href="#s15">[15]</a></sup></li>
+    <li>פרסום הקלטה ברשתות חושף את מי שפרסם לתביעה. בית משפט הורה להסיר פוסטים מאשימים שפורסמו לצד הקלטה.<sup><a href="#s16">[16]</a></sup></li>
+  </ul>
+  <h3>מה זה אומר על המוצר</h3>
+  <ul>
+    <li><b>לעבד על המחשב של ההורה.</b> החברה לא מחזיקה הקלטות, ולכן הסיכון של "שימוש בחומר" ושל דליפת מידע קטן מאוד.</li>
+    <li>בהרשמה ההורה מצהיר שהוא מקליט את ילדו שלו. באפליקציה יש הסבר על ההנחיה, והמלצה לפנות למשטרה במקום לפרסם ברשתות.</li>
+    <li>לשקול ניסוח שמתמקד בדברים שנאמרים לילד, ולא סימון של שיחות בין אנשי צוות.</li>
+    <li>לקבל מאשתך: תנאי שימוש, מדיניות פרטיות, ותשובה לשאלה אם צריך ממונה הגנת פרטיות.</li>
+  </ul>
+</section>
+
+<section class="card" id="competition">
+  <h2>מתחרים</h2>
+  <p><b>לא נמצא מוצר, בישראל או בעולם, שמנתח הקלטות של יום בגן ומסמן צעקות או התעללות.</b> המוצרים הכי קרובים:</p>
+  <table>
+    <tr><th>מוצר</th><th>מה עושה</th><th>מחיר</th></tr>
+    <tr><td>Sensi.AI (ישראל)</td><td>ניתוח אודיו לזיהוי התעללות והזנחה בטיפול ביתי בקשישים</td><td>B2B<sup><a href="#s20">[20]</a></sup></td></tr>
+    <tr><td>Invidyo</td><td>מצלמת תינוק שמזהה בכי וקולות</td><td class="n">$14.99–19.90 לחודש<sup><a href="#s21">[21]</a></sup></td></tr>
+    <tr><td>Harbor</td><td>התראות AI למצלמת תינוק</td><td class="n">$14.99 לחודש<sup><a href="#s22">[22]</a></sup></td></tr>
+    <tr><td>Wyze</td><td>התראות קול (בכי, זכוכית נשברת)</td><td class="n">$9.99–19.99 לחודש<sup><a href="#s23">[23]</a></sup></td></tr>
+    <tr><td>שעוני ילדים עם האזנה (ישראל)</td><td>הורה מאזין מרחוק</td><td class="n">₪139–599 + חבילה<sup><a href="#s24">[24]</a></sup> <span class="tag">לא אומת</span></td></tr>
+  </table>
+  <p>הורים כבר משלמים <b>₪36–73 בחודש</b> על "שקט נפשי" ממצלמת תינוק עם AI. זה העוגן הכי טוב למחיר המנוי.</p>
+</section>
+
+<section class="card" id="product">
+  <h2>מוצר ותמחור</h2>
+  <table>
+    <tr><th>מוצר</th><th>מחיר (כולל מע"מ)</th><th>למי</th></tr>
+    <tr><td><b>יום ראשון בחינם</b></td><td class="n">₪0</td><td>כל הורה חדש. עולה לנו כ-₪1.2.</td></tr>
+    <tr><td><b>ניתוח יום</b></td><td class="n">₪39</td><td>הורה עם חשד נקודתי</td></tr>
+    <tr><td><b>מנוי משפחתי</b> (30 שעות בחודש)</td><td class="n">₪69 לחודש</td><td>הורה שרוצה לבדוק באופן קבוע</td></tr>
+    <tr><td><b>מנוי בסיסי / מורחב</b></td><td class="n">₪39 / ₪119</td><td>שימוש קטן או כבד</td></tr>
+  </table>
+  <p>המחירים בטווח של מצלמות תינוק עם AI (₪36–73), וזה סכום קטן לעומת מעון שעולה ₪2,300–3,800 בחודש.<sup><a href="#s17">[17]</a></sup> אפשר לשנות כל מחיר ב<a href="pricing.html">מחשבון</a>.</p>
+</section>
+
+<section class="card" id="costs">
+  <h2>כל ההוצאות</h2>
+  <p>אין תקציב שיווק ואין עלות משפטית. כל ההוצאות במזומן מופיעות כאן. "הערכה" מסמן מספר שלא מצאתי לו מקור, ואפשר לשנות אותו ב<a href="pricing.html">מחשבון</a>.</p>
+  <h3>הוצאות קבועות בחודש</h3>
+  <table>
+    <tr><th>סעיף</th><th>בחודש</th><th>מקור / הערה</th></tr>
+    <tr><td>שיווק</td><td class="n">₪0</td><td>אין תקציב. רק הזמן שלך, כ-20 שעות בחודש (ראו "שיווק בתקציב אפס")</td></tr>
+    <tr><td>משפטי: תנאי שימוש, פרטיות, בדיקת חוק האזנת סתר</td><td class="n">₪0</td><td>אשתך</td></tr>
+    <tr><td>אתר, דומיין, שרת קטן לניהול מנויים</td><td class="n">₪250</td><td><span class="tag">הערכה</span></td></tr>
+    <tr><td>ביטוח אחריות מקצועית וסייבר</td><td class="n">₪350</td><td><span class="tag">הערכה</span> כדאי לבקש הצעת מחיר</td></tr>
+    <tr><td>רואה חשבון וכלי הנהלת חשבונות</td><td class="n">₪400</td><td><span class="tag">הערכה</span> לעוסק פטור אולי פחות</td></tr>
+    <tr><td>סליקה, מנוי Grow</td><td class="n">₪69</td><td>Grow, מסלול חודשי<sup><a href="#s29">[29]</a></sup></td></tr>
+    <tr><td>Apple Developer וחתימת קוד ל-Windows (לאפליקציה)</td><td class="n">₪45</td><td><span class="tag">הערכה</span> בלי חתימה, macOS ו-Windows מציגים אזהרה בהתקנה</td></tr>
+    <tr><td>שרת GPU שכור</td><td class="n">₪0 עכשיו</td><td>לא נדרש עד כ-14,600 שעות הקלטה בחודש (≈ 740 מנויים). עד אז: GPU לפי שימוש, או ה-Mac שלך</td></tr>
+    <tr style="font-weight:700"><td>סה"כ קבועות</td><td class="n">≈ ₪1,114</td><td></td></tr>
+  </table>
+  <h3>הוצאות משתנות</h3>
+  <table>
+    <tr><th>סעיף</th><th>עלות</th><th>מקור</th></tr>
+    <tr><td>תמלול על GPU לפי שימוש (L4, ‏31.5× זמן אמת)</td><td class="n">≈ ₪0.13 לשעת הקלטה</td><td>RunPod, כולל 50% זמן מבוזבז<sup><a href="#s25">[25]</a></sup><sup><a href="#s26">[26]</a></sup></td></tr>
+    <tr><td>תמלול באפליקציה על המחשב של ההורה</td><td class="n">₪0</td><td>רץ אצל ההורה</td></tr>
+    <tr><td>סקירה חכמה, Claude Haiku 5.5</td><td class="n">≈ ₪0.01 לשעת הקלטה</td><td>‎$0.10 / $0.50 למיליון טוקנים</td></tr>
+    <tr><td>אחסון (Cloudflare R2, 30 יום)</td><td class="n">≈ ₪0.01 לשעת הקלטה</td><td>‎$0.015 ל-GB לחודש<sup><a href="#s28">[28]</a></sup></td></tr>
+    <tr><td>עמלת סליקה</td><td class="n">0.75% מכל עסקה</td><td>Grow<sup><a href="#s29">[29]</a></sup></td></tr>
+    <tr><td>מע"מ</td><td class="n">18%, או 0% כעוסק פטור</td><td>תקרת עוסק פטור ב-2026: ₪122,833<sup><a href="#s30">[30]</a></sup></td></tr>
+    <tr style="font-weight:700"><td>מנוי משפחתי (30 שעות, 60% ניצול)</td><td class="n">≈ ₪3 בחודש</td><td>מול ₪58 נטו שנכנסים ממנו</td></tr>
+  </table>
+  <h3>הזמן שלך (לא מזומן)</h3>
+  <table>
+    <tr><td>שיווק אורגני</td><td class="n">~20 שעות בחודש</td></tr>
+    <tr><td>תמיכה בלקוחות</td><td class="n">~10 דקות למנוי בחודש (150 מנויים ≈ 25 שעות)</td></tr>
+  </table>
+  <h3>להשוואה: תמלול ב-API במקום GPU</h3>
+  <p>OpenAI, Deepgram ו-AWS גובים ‎$0.18–0.36 לשעה, פי 8–16 מ-GPU לפי שימוש.<sup><a href="#s27">[27]</a></sup> הם גם לא משתמשים במודל העברית של ivrit.ai. Stripe לא עובד בישראל, ולכן הסליקה דרך Grow.<sup><a href="#s31">[31]</a></sup></p>
+  <p><b>נקודת איזון במזומן:</b> ₪1,114 חלקי ₪51 נטו למנוי (₪54 פחות ₪3 עלות משתנה) = <b>כ-22 מנויים</b>. אם מתמחרים גם את הזמן שלך, ₪150 לשעה, נקודת האיזון עולה לכ-125 מנויים.</p>
+</section>
+
+<section class="card" id="marketing">
+  <h2>שיווק בתקציב אפס</h2>
+  <p>הלקוח פונה לפתרון ברגע של חשש: ילד שמתחיל לסרב ללכת לגן, או כתבה בחדשות. לכן התוכנית בנויה כך שההורה ימצא את המוצר <b>ברגע הזה</b>. היא דורשת כ-5 שעות בשבוע מהזמן שלך, ו-₪0.</p>
+  <h3>1. תוכן שעונה לשאלה שהורים כבר מחפשים</h3>
+  <ul>
+    <li>מדריך: <b>"מותר להקליט את הילד בגן? מה אומר החוק"</b>, שאשתך כותבת או בודקת, על בסיס הנחיה 2.35. זה הנכס השיווקי הכי חזק, כי הורים מחפשים את זה בגוגל לפני שהם מקליטים.</li>
+    <li>מדריך: "איך להקליט נכון": איזה מכשיר, איפה לשים אותו, וכמה זמן הסוללה מחזיקה.</li>
+    <li>המדריכים מסתיימים ב"יום ראשון בחינם".</li>
+  </ul>
+  <h3>2. קבוצות הורים</h3>
+  <ul>
+    <li>קבוצות פייסבוק ווואטסאפ של הורים בכל עיר. לא לפרסם, אלא <b>לענות</b> כשמישהו שואל "חושדת שמשהו קורה בגן, מה עושים?", עם קישור למדריך.</li>
+    <li>ללכת אחרי כל כתבה על התעללות בגן: באותו יום יש גל של שאלות מהורים.</li>
+  </ul>
+  <h3>3. יחסי ציבור</h3>
+  <ul>
+    <li>לפנות לכתבים שסיקרו את המקרים בנתניה, בלוד ובחולון (וואלה, ynet), עם זווית חדשה: "מהנדס ועורכת דין בנו כלי שמקשיב להקלטות במקום ההורים". אשתך יכולה להיות המרואיינת בצד המשפטי.</li>
+    <li>פוסט בלינקדאין עם סרטון הדמו שכבר קיים בפרויקט.</li>
+  </ul>
+  <h3>4. הלקוחות מביאים לקוחות</h3>
+  <ul>
+    <li>חודש חינם לכל הורה שמביא הורה אחר. הורים מאותו גן מדברים זה עם זה.</li>
+    <li>בסוף כל ניתוח שלא מצא משהו חריג: "לא נמצא משהו חריג. שתפו עם הורה שחושש".</li>
+  </ul>
+  <h3>לוח זמנים לשבוע</h3>
+  <div class="week">
+    <b>א'</b><span>שעה: מענה בקבוצות הורים</span>
+    <b>ב'</b><span>שעתיים: כתיבת מדריך או פוסט</span>
+    <b>ד'</b><span>שעה: פנייה לכתב אחד או לקבוצת הורים חדשה</span>
+    <b>ה'</b><span>שעה: שיחה עם 2 משתמשים ושיפור המוצר</span>
+  </div>
+  <p class="muted">אין תקציב שיווק, ולכן מנוי חדש עולה רק זמן, לא כסף.</p>
+</section>
+
+<section class="card" id="forecast">
+  <h2>תחזית 12 חודשים (שיווק אורגני)</h2>
+  <div class="controls">
+    <div class="field"><label>מנויים חדשים בחודש הראשון</label><input type="number" id="fNew" value="8" step="1"></div>
+    <div class="field"><label>גידול חודשי במנויים חדשים (%)</label><input type="number" id="fGrow" value="15" step="1"></div>
+    <div class="field"><label>נטישה חודשית (%)</label><input type="number" id="fChurn" value="10" step="1"></div>
+    <div class="field"><label>הכנסה נטו למנוי (₪)</label><input type="number" id="fArpu" value="54" step="1"></div>
+    <div class="field"><label>עלות משתנה במזומן למנוי (₪)</label><input type="number" id="fVar" value="3" step="0.5"></div>
+    <div class="field"><label>קבועות במזומן בחודש (₪)</label><input type="number" id="fFixed" value="1114" step="50"></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">מנויים בחודש 12</div><div class="x" id="fSubs"></div></div>
+    <div class="kpi"><div class="l">הכנסה בחודש 12</div><div class="x" id="fRev"></div></div>
+    <div class="kpi"><div class="l">רווח במזומן בשנה הראשונה</div><div class="x" id="fProfit"></div></div>
+    <div class="kpi"><div class="l">החודש הראשון ברווח</div><div class="x" id="fFirst"></div></div>
+  </div>
+  <svg id="fChart" viewBox="0 0 760 240" width="100%" style="direction:ltr"></svg>
+  <p class="muted">"רווח במזומן" לא כולל את הזמן שלך ולא את מס ההכנסה. "מנויים חדשים בחודש הראשון" הוא ההנחה הכי חשובה כאן, ולא מצאתי לה מקור. הניסוי ב-3 החודשים הראשונים נועד למדוד אותה.</p>
+</section>
+
+<section class="card" id="risks">
+  <h2>סיכונים ואיך מקטינים אותם</h2>
+  <table>
+    <tr><th>סיכון</th><th>חומרה</th><th>מה עושים</th></tr>
+    <tr><td>משפטי: האזנת סתר, שימוש בחומר אסור, פרטיות</td><td class="neg">גבוהה</td><td>עיבוד על המחשב של ההורה, הצהרת הורה, ובדיקה של אשתך לפני השקה</td></tr>
+    <tr><td>אזעקת שווא שמובילה להאשמה של גננת</td><td class="neg">גבוהה</td><td>כל סימון אומר "האזינו בעצמכם", וזה כבר עיקרון של המוצר. בנוסף, הנחיה לפנות למשטרה ולא לפרסם</td></tr>
+    <tr><td>נטישה מהירה: הספק נבדק, ההורה נרגע ועוזב</td><td style="color:var(--warn)">בינונית</td><td>ניתוח יום חד-פעמי, דוח שבועי, ומחיר שנתי מוזל</td></tr>
+    <tr><td>איכות תמלול נמוכה בהקלטה רועשת ורחוקה</td><td style="color:var(--warn)">בינונית</td><td>סימונים לפי עוצמת קול ולא רק לפי מילים, וזה כבר קיים. לבדוק על 20 הקלטות אמיתיות</td></tr>
+    <tr><td>האפליקציה דורשת מחשב חזק</td><td style="color:var(--warn)">בינונית</td><td>להציע מצב ענן למי שאין לו מחשב כזה, עם מחיקה מיידית בסוף העיבוד</td></tr>
+    <tr><td>גני ילדים או רגולציה ייאסרו מכשירי הקלטה</td><td class="muted">לא ידוע</td><td>לעקוב אחרי בג"ץ 70206-12-24 ואחרי הצעת החוק</td></tr>
+  </table>
+</section>
+
+<section class="card" id="decision">
+  <h2>החלטה: מבחן של 3 חודשים</h2>
+  <ol>
+    <li><b>חודש 1:</b> אשתך בודקת את הנקודות המשפטיות, ובמקביל כותבים את מדריך "מותר להקליט?". אם התשובה המשפטית שלילית, עוצרים כאן.</li>
+    <li><b>חודש 2:</b> 20 הורים מקבלים את המוצר בחינם. מודדים: כמה סימונים היו שימושיים, וכמה זמן נחסך.</li>
+    <li><b>חודש 3:</b> מתחילים לגבות. ממשיכים אם יש <b>10 מנויים משלמים</b> ונטישה מתחת ל-15%. אחרת, המוצר נשאר כלי אישי.</li>
+  </ol>
+  <p><a class="btn" href="pricing.html">פתיחת מחשבון התמחור</a></p>
+</section>
+
+<section class="card" id="sources">
+  <h2>מקורות</h2>
+  <p class="muted" style="font-size:13px">מקורות שמסומנים "לא אומת" נמצאו רק בתוצאות חיפוש, ולא נקראו במלואם. כדאי לבדוק אותם לפני שמציגים את התוכנית למישהו.</p>
+  <ol class="src">
+    <li id="s1">מרכז המחקר והמידע של הכנסת, מסגרות לגיל הרך, 4.11.2025: https://fs.knesset.gov.il/globaldocs/MMM/7f9bfac2-3bbe-f011-a865-005056aa9911/2_7f9bfac2-3bbe-f011-a865-005056aa9911_11_21121.pdf</li>
+    <li id="s2">מבקר המדינה, 2026 (לא אומת): https://library.mevaker.gov.il/sites/DigitalLibrary/Documents/2026/Risks/2026-Risks-104.pdf</li>
+    <li id="s3">משרד החינוך, עובדות ונתונים 2025 (לא אומת): https://meyda.education.gov.il/files/MinhalCalcala/uvdot_venetunim_stat_2025.pdf</li>
+    <li id="s4">הלמ"ס, ירחון סטטיסטי (לא אומת): https://www.cbs.gov.il/he/publications/DocLib/2026/yarhon0626/b2.pdf</li>
+    <li id="s5">—</li>
+    <li id="s6">וואלה, על פי נתוני מרכז המחקר של הכנסת (לא אומת): https://news.walla.co.il/item/3539420 · https://fs.knesset.gov.il/25/Committees/25_cs_mmm_4582928.pdf</li>
+    <li id="s7">חוק המצלמות: https://jpost.com/Israel-News/New-law-requires-security-cameras-at-daycare-575313 · הרשות להגנת הפרטיות: https://www.gov.il/BlobFolder/news/cameras_daycare_guide/he/fdr.pdf</li>
+    <li id="s8">תיקון לחוק, צפייה של הורים: https://www.ice.co.il/law/news/article/1020996</li>
+    <li id="s9">נתניה: https://news.walla.co.il/item/3807538 · לוד: https://news.walla.co.il/item/3736944 · חולון: https://www.ynet.co.il/news/article/sj0ezloh3 (לא אומתו)</li>
+    <li id="s10">וואלה, 2023: https://www.walla.co.il/news/israel/3581484</li>
+    <li id="s11">חוק האזנת סתר, סיכום: https://www.hamichlol.org.il/חוק_האזנת_סתר</li>
+    <li id="s12">הנחיית פרקליט המדינה 2.35: https://www.psakdin.co.il/Files/02.35.pdf</li>
+    <li id="s13">הצעת חוק פ/2581/25: https://fs.knesset.gov.il/25/law/25_lst_1892255.pdf</li>
+    <li id="s14">דחיית תביעת הסייעת: https://finance.walla.co.il/item/3560084</li>
+    <li id="s15">תיקון 13, מיתר: https://meitar.com/wp-content/uploads/2025/07/AMENDMENT-13-TO-THE-PRIVACY-PROTECTION-LAW-IS-ON-THE-HORIZON-HEB.pdf</li>
+    <li id="s16">ה"ט 1165-10-24: https://law.co.il/media/computer-law/hakimi1.pdf</li>
+    <li id="s17">מחירי מעונות (לא אומת): https://www.mako.co.il/news-money/2025_q3/Article-e745d139fa84991027.htm</li>
+    <li id="s18">—</li><li id="s19">—</li>
+    <li id="s20">Sensi.AI: https://archive.israel21c.org/?p=114227</li>
+    <li id="s21">Invidyo: https://get.invidyo.com/shop</li>
+    <li id="s22">Harbor: https://harbor.co/pages/harbor-ai</li>
+    <li id="s23">Wyze: https://www.wyze.com/pages/service-plans</li>
+    <li id="s24">שעוני ילדים (לא אומת): https://www.bug.co.il/brand/kidiwatch/kidi/prime/black</li>
+    <li id="s25">RunPod pricing: https://www.runpod.io/pricing</li>
+    <li id="s26">RunPod, Whisper benchmark: https://www.runpod.io/articles/guides/best-gpu-for-whisper</li>
+    <li id="s27">OpenAI: https://developers.openai.com/api/docs/pricing · Deepgram: https://deepgram.com/pricing · AWS: https://aws.amazon.com/transcribe/pricing/</li>
+    <li id="s28">Cloudflare R2: https://developers.cloudflare.com/r2/pricing/</li>
+    <li id="s29">Grow (מקור משני): https://quasa.io/he/media/grow-av-tranzila-mkhyr-glvy-mvl-mynymvm-khvdshy-shl-97-shql</li>
+    <li id="s30">כל זכות, עוסק פטור: https://www.kolzchut.org.il/he/עוסק_פטור</li>
+    <li id="s31">Stripe, מדינות נתמכות: https://stripe.com/global</li>
+    <li id="s32">RevenueCat 2026: https://www.revenuecat.com/blog/growth/subscription-app-trends-benchmarks-2026 · Recurly: https://recurly.com/research/churn-rate-benchmarks/ · Adapty: https://adapty.io/meta-ads-benchmarks/</li>
+  </ol>
+</section>
+</main>
+
+<script>
+const ils=(v)=>(v<0?'-':'')+'₪'+Math.round(Math.abs(v)).toLocaleString('he-IL');
+const $=id=>document.getElementById(id);
+const KIDS=886000;
+function market(){
+  const subs=KIDS*(+$('mShare').value)/100, rev=subs*(+$('mArpu').value);
+  $('mSubs').textContent=Math.round(subs).toLocaleString('he-IL');
+  $('mRev').textContent=ils(rev); $('mYear').textContent=ils(rev*12);
+  $('mBE').textContent=(subs/Math.ceil(1114/Math.max(+$('mArpu').value-3,1))).toFixed(1)+'×';
+}
+function forecast(){
+  const n0=+$('fNew').value, g=+$('fGrow').value/100, ch=+$('fChurn').value/100, arpu=+$('fArpu').value, vc=+$('fVar').value, fx=+$('fFixed').value;
+  let subs=0, total=0, first=null; const rows=[];
+  for(let m=1;m<=12;m++){
+    subs = subs*(1-ch) + n0*Math.pow(1+g,m-1);
+    const rev=subs*arpu, profit=rev - subs*vc - fx;
+    total+=profit; if(first===null && profit>0) first=m;
+    rows.push({m,subs,rev,profit});
+  }
+  const last=rows[11];
+  $('fSubs').textContent=Math.round(last.subs); $('fRev').textContent=ils(last.rev);
+  $('fProfit').textContent=ils(total); $('fProfit').className='x '+(total>=0?'pos':'neg');
+  $('fFirst').textContent= first? 'חודש '+first : 'לא בשנה הראשונה';
+  // chart: bars = profit, line = subs
+  const W=760,H=240,L=60,R=50,T=14,B=30, bw=(W-L-R)/12;
+  const pmax=Math.max(...rows.map(r=>r.profit),0), pmin=Math.min(...rows.map(r=>r.profit),0), smax=Math.max(...rows.map(r=>r.subs),1);
+  const sy=v=>T+(H-T-B)*(1-(v-pmin)/((pmax-pmin)||1));
+  let g2='';
+  for(let k=0;k<=4;k++){const v=pmin+(pmax-pmin)*k/4; g2+=`<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="#eef0f5"/><text x="${L-6}" y="${sy(v)+4}" font-size="11" fill="#6b7080" text-anchor="end">${ils(v)}</text>`;}
+  rows.forEach((r,i)=>{const x=L+i*bw+bw*0.2, y0=sy(0), y1=sy(r.profit);
+    g2+=`<rect x="${x}" y="${Math.min(y0,y1)}" width="${bw*0.6}" height="${Math.abs(y1-y0)}" rx="3" fill="${r.profit>=0?'#18a058':'#d03050'}" opacity=".8"/><text x="${x+bw*0.3}" y="${H-10}" font-size="11" fill="#6b7080" text-anchor="middle">${r.m}</text>`;});
+  const ly=v=>T+(H-T-B)*(1-v/smax);
+  g2+=`<path d="${rows.map((r,i)=>(i?'L':'M')+(L+i*bw+bw/2)+','+ly(r.subs)).join('')}" fill="none" stroke="#5b5bd6" stroke-width="2.5"/>`;
+  g2+=`<text x="${W-R+6}" y="${ly(last.subs)+4}" font-size="11" fill="#5b5bd6">${Math.round(last.subs)} מנויים</text>`;
+  g2+=`<text x="${L}" y="${T-2}" font-size="11" fill="#6b7080">עמודות: רווח במזומן בחודש · קו: מנויים</text>`;
+  $('fChart').innerHTML=g2;
+}
+document.querySelectorAll('input').forEach(i=>i.oninput=()=>{market();forecast();});
+market(); forecast();
+</script>
+</body>
+</html>
