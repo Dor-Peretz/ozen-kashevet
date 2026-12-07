@@ -17,7 +17,7 @@ const dataDir = path.join(root, 'data');
 const read = (file, fallback = null) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : fallback);
 const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null, 2));
 const dir = (id) => path.join(dataDir, id);
-const analyze = (id) => execFileSync('node', [path.join(root, 'scripts/analyze.mjs'), id], { stdio: 'inherit' });
+const analyze = (id) => execFileSync(process.execPath, [path.join(root, 'scripts/analyze.mjs'), id], { stdio: 'inherit' });
 
 /** The new id of a flag after it moved by `shift` seconds: the flag of the same type that now starts there. */
 function flagIdMap(oldFlags, newFlags, shift, keep = () => true) {
@@ -138,7 +138,7 @@ function split(id) {
     write(metaFile, rest);
   }
   fs.rmSync(dir(id), { recursive: true, force: true });
-  execFileSync('node', [path.join(root, 'scripts/analyze.mjs'), ...meta.sources.map((s) => s.id)], { stdio: 'inherit' });
+  execFileSync(process.execPath, [path.join(root, 'scripts/analyze.mjs'), ...meta.sources.map((s) => s.id)], { stdio: 'inherit' });
   console.log(`split ${id} back into ${meta.sources.map((s) => s.id).join(', ')}`);
 }
 

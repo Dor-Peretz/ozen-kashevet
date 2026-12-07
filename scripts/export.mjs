@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { zipFolder } from './zip.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = path.join(root, 'data');
@@ -14,7 +15,11 @@ const appDir = path.join(root, 'app');
 const read = (file, fallback = null) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : fallback);
 
 // 1. The app, built to open from a folder.
-execFileSync('npx', ['vite', 'build', '--mode', 'copy', '--logLevel', 'warn'], { cwd: appDir, stdio: 'inherit' });
+// Vite's own entry file through this Node, because `npx` is a .cmd file on Windows that execFile can't start.
+execFileSync(process.execPath, [path.join(appDir, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--mode', 'copy', '--logLevel', 'warn'], {
+  cwd: appDir,
+  stdio: 'inherit',
+});
 const built = path.join(appDir, 'dist-copy');
 
 const day = new Date().toISOString().slice(0, 10);
@@ -48,7 +53,7 @@ for (const r of index) {
   data.recordings[r.id] = { analysis: read(path.join(dir, 'analysis.json')), levels: read(path.join(dir, 'levels.json')) };
   data.states[r.id] = read(path.join(dir, 'state.json'), { reviews: {}, moments: [] });
   fs.mkdirSync(path.join(out, 'data', r.id));
-  // Cloned on the same disk, so this is instant and takes no extra space until the zip is made.
+  // Cloned on the same disk where the file system supports it (macOS APFS); otherwise a plain copy.
   fs.copyFileSync(path.join(dir, 'audio.m4a'), path.join(out, 'data', r.id, 'audio.m4a'), fs.constants.COPYFILE_FICLONE);
 }
 fs.writeFileSync(path.join(out, 'data', 'data.js'), `window.LISTNER_DATA = ${JSON.stringify(data)};\n`);
@@ -73,6 +78,6 @@ fs.writeFileSync(
 // 3. One file to send.
 const zip = path.join(root, 'exports', `${name}.zip`);
 fs.rmSync(zip, { force: true });
-execFileSync('ditto', ['-c', '-k', '--keepParent', out, zip]);
+zipFolder(out, zip);
 const mb = (fs.statSync(zip).size / 1024 / 1024).toFixed(0);
 console.log(`ready: ${zip} (${mb} MB, ${index.length} recordings)`);

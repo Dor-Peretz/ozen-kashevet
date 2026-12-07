@@ -45,7 +45,7 @@ function stateApi(): Plugin {
               if ('childNames' in update) next.childNames = clean(update.childNames);
               if ('customWords' in update) next.customWords = clean(update.customWords);
               fs.writeFileSync(file, JSON.stringify(next, null, 2));
-              execFile('node', [path.resolve(__dirname, '../scripts/analyze.mjs')], () => {
+              execFile(process.execPath, [path.resolve(__dirname, '../scripts/analyze.mjs')], () => {
                 res.statusCode = 204;
                 res.end();
               });
@@ -153,7 +153,7 @@ function stateApi(): Plugin {
             res.statusCode = 400;
             return res.end();
           }
-          execFile('node', [path.resolve(__dirname, '../scripts/merge.mjs'), ...args], { maxBuffer: 20 * 1024 * 1024 }, (err, stdout, stderr) => {
+          execFile(process.execPath, [path.resolve(__dirname, '../scripts/merge.mjs'), ...args], { maxBuffer: 20 * 1024 * 1024 }, (err, stdout, stderr) => {
             res.setHeader('content-type', 'application/json');
             if (err) {
               res.statusCode = 500;

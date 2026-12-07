@@ -14,6 +14,7 @@ Local Hebrew transcription, smart pointers and a timeline built for careful list
 ![Runs locally](https://img.shields.io/badge/runs-100%25%20local-18a058?style=flat-square)
 ![Hebrew first](https://img.shields.io/badge/UI-Hebrew%20%C2%B7%20RTL-5b5bd6?style=flat-square)
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-1a1d29?style=flat-square&logo=apple&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?style=flat-square)
 ![React 19](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=white)
 ![Vite 6](https://img.shields.io/badge/Vite-6-a35cf0?style=flat-square&logo=vite&logoColor=white)
 ![whisper.cpp](https://img.shields.io/badge/whisper.cpp-ivrit.ai-6d6af5?style=flat-square)
@@ -41,7 +42,7 @@ and keep track of what you already checked.
 <td width="33%" valign="top">
 
 ### 🔒 Local and free
-Transcription runs on your Mac with an open Hebrew model. No cloud, no paid API, no account. The recordings never
+Transcription runs on your own Mac or Windows PC with an open Hebrew model. No cloud, no paid API, no account. The recordings never
 leave the computer.
 
 </td>
@@ -148,7 +149,7 @@ distant voices are lifted
 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) runs the
 [ivrit.ai Hebrew Whisper turbo model](https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ggml). Pieces are saved
 as they finish, so the app fills in while the rest is still running, and a stopped run resumes where it left off.
-On an Apple Silicon Mac, a 10-minute piece takes about 1.5 minutes.
+On an Apple Silicon Mac, a 10-minute piece takes about 1.5 minutes. On Windows the speed depends on the PC.
 
 **Cleaning up the transcript.** Whisper invents text over silence and noise. On this audio that is mostly parliament
 phrases ("אדוני היושב-ראש"), "תודה רבה", subtitle credits, and one word repeated over and over.
@@ -168,7 +169,10 @@ analysis is rebuilt as more transcript arrives.
 > start `node scripts/transcribe.mjs` in the background, then `npm --prefix app run dev` and open
 > http://localhost:5178.
 
-You need a Mac (Apple Silicon recommended) with:
+It runs on **macOS** (Apple Silicon recommended) and **Windows 10 or 11**. Pick your system:
+
+<details open>
+<summary><b>🍎 macOS</b></summary>
 
 | What | How |
 |---|---|
@@ -186,6 +190,45 @@ mkdir -p models
 ```bash
 curl -L -o models/ggml-ivrit-turbo.bin https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ggml/resolve/main/ggml-model.bin
 ```
+
+</details>
+
+<details>
+<summary><b>🪟 Windows</b></summary>
+
+Run these in **PowerShell**, in the project folder.
+
+| What | How |
+|---|---|
+| Node.js 20 or newer | The Windows installer (`.msi`) from [nodejs.org](https://nodejs.org/en/download) |
+| ffmpeg (with `ffprobe`) | `winget install ffmpeg` ([gyan.dev builds](https://www.gyan.dev/ffmpeg/builds/), linked from [ffmpeg.org](https://ffmpeg.org/download.html)) |
+| whisper.cpp (`whisper-cli.exe`) | A Windows zip from the [whisper.cpp releases](https://github.com/ggml-org/whisper.cpp/releases): `whisper-bin-x64.zip`, or a `cuda` build if the PC has an NVIDIA graphics card |
+| The Hebrew model (1.6 GB) | see below |
+
+Unzip whisper.cpp anywhere, then tell the scripts where `whisper-cli.exe` is (skip this if its folder is on your
+`PATH`):
+
+```powershell
+setx WHISPER_CLI "C:\path\to\whisper-cli.exe"
+```
+
+Open a new PowerShell window so the setting applies, and check that the tools answer:
+
+```powershell
+node -v; ffmpeg -version; & $env:WHISPER_CLI --help
+```
+
+Download the model. Use `curl.exe`, not `curl`, because in Windows PowerShell `curl` is a different command:
+
+```powershell
+mkdir models
+```
+
+```powershell
+curl.exe -L -o models/ggml-ivrit-turbo.bin https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ggml/resolve/main/ggml-model.bin
+```
+
+</details>
 
 Install the app's packages once:
 
@@ -208,13 +251,23 @@ npm --prefix app install
 
    The app can open them now, with loudness flags only.
 
-3. Transcribe. This takes a while, so run it in the background and leave it:
+3. Transcribe. This takes a while, so run it in the background and leave it.
+
+   **macOS:**
 
    ```bash
    nohup node scripts/transcribe.mjs >> data/transcribe.log 2>&1 &
    ```
 
-   Follow progress with `tail -f data/transcribe.log`, or watch the badge next to each recording in the app:
+   Follow progress with `tail -f data/transcribe.log`.
+
+   **Windows:** open a second PowerShell window in the project folder, run this and leave the window open:
+
+   ```powershell
+   node scripts/transcribe.mjs
+   ```
+
+   On either system you can also watch the badge next to each recording in the app:
    לא התחיל (not started), מתמלל 40% (transcribing), נעצר ב־40% (stopped), תומלל (done). Run the same command
    again to resume a stopped recording. `node scripts/transcribe.mjs rec003` transcribes one recording.
 
@@ -473,6 +526,7 @@ scripts/
 - **Flags are a starting point.** Something can matter without being loud or said in words the model catches.
   Listening to the flags doesn't replace listening.
 - **Speed.** Transcription runs at about 6× real time on Apple Silicon, so a 5-hour recording takes about 50 minutes.
+  On Windows it depends on the processor, and on whether you use a CUDA build with an NVIDIA graphics card.
 - **One computer.** Marks are stored next to the recordings, with no sync between computers. A shared copy keeps its
   own marks.
 
@@ -488,6 +542,8 @@ scripts/
 | The shared copy opens blank | Open it from the unzipped folder, not from inside the zip, and keep `assets/` and `data/` next to the HTML file. |
 | No sound in the shared copy | Try Chrome. Make sure the `data/<id>/audio.m4a` files were unzipped. |
 | A joined day won't join | All its recordings must be fully transcribed first. |
+| Windows: every piece says **FAILED (exit ENOENT)** | `whisper-cli.exe` wasn't found. Set `WHISPER_CLI` to its full path (see [Setup](#setup)) and open a new PowerShell window. |
+| Windows: `ffmpeg` is not recognized | Open a new PowerShell window after installing it, then try `ffmpeg -version` again. |
 
 ---
 
