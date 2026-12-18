@@ -3,6 +3,7 @@
   "configurations": [
     { "name": "listner", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "app", "run", "dev"], "port": 5178 },
     { "name": "listner-demo", "runtimeExecutable": "env", "runtimeArgs": ["LISTNER_DATA=../demo-video/data", "npm", "--prefix", "app", "run", "dev", "--", "--port", "5190", "--strictPort"], "port": 5190 },
-    { "name": "business-docs", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "5195", "--directory", "docs/business"], "port": 5195 }
+    { "name": "business-docs", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "5195", "--directory", "docs/business"], "port": 5195 },
+    { "name": "exports-static", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "5196", "--directory", "exports"], "port": 5196 }
   ]
 }

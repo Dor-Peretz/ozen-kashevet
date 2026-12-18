@@ -71,9 +71,9 @@ async function prepare(file) {
     fs.writeFileSync(levelsFile, JSON.stringify({ perSecond: LEVELS_PER_SECOND, db }));
   }
   const metaFile = path.join(outDir, 'meta.json');
-  // Keep a start time you already set in the app.
+  // Keep what was set later: a start time from the app, a joined day, a name from drive-sync.mjs.
   const old = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, 'utf8')) : {};
-  fs.writeFileSync(metaFile, JSON.stringify({ id, name: file, duration: duration(src), recordedAt: old.recordedAt ?? null, ...(old.mergedInto ? { mergedInto: old.mergedInto } : {}) }, null, 2));
+  fs.writeFileSync(metaFile, JSON.stringify({ ...old, id, name: old.name ?? file, duration: duration(src), recordedAt: old.recordedAt ?? null }, null, 2));
   console.log(`[${id}] ready`);
 }
 
