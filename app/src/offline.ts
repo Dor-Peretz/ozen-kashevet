@@ -26,7 +26,34 @@ const data = typeof window !== 'undefined' ? window.LISTNER_DATA : undefined;
 export const OFFLINE = !!data;
 export const exportedAt = data?.exportedAt ?? null;
 
-export const audioUrl = (id: string) => (OFFLINE ? `data/${id}/audio.m4a` : `/${id}/audio.m4a`);
+const embedded = new Map<string, string>();
+
+/**
+ * The single-file copy keeps each recording's audio inside the page, as base64 in
+ * <script type="application/octet-stream" id="audio-<id>">. It is turned into a playable file the first time the
+ * recording is opened, in pieces so a long recording never needs one huge string.
+ */
+function embeddedAudio(id: string): string | null {
+  const cached = embedded.get(id);
+  if (cached) return cached;
+  const el = typeof document !== 'undefined' ? document.getElementById(`audio-${id}`) : null;
+  if (!el?.textContent) return null;
+  const b64 = el.textContent.replace(/\s+/g, '');
+  const parts: Uint8Array[] = [];
+  const step = 4 * 1024 * 1024; // a multiple of 4 base64 characters
+  for (let i = 0; i < b64.length; i += step) {
+    const bin = atob(b64.slice(i, i + step));
+    const bytes = new Uint8Array(bin.length);
+    for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+    parts.push(bytes);
+  }
+  el.textContent = ''; // the decoded copy is enough; free the text
+  const url = URL.createObjectURL(new Blob(parts as BlobPart[], { type: 'audio/mp4' }));
+  embedded.set(id, url);
+  return url;
+}
+
+export const audioUrl = (id: string) => (OFFLINE ? (embeddedAudio(id) ?? `data/${id}/audio.m4a`) : `/${id}/audio.m4a`);
 
 const key = (name: string) => `listner.copy.${data?.exportId}.${name}`;
 const load = <T,>(name: string): T | null => JSON.parse(localStorage.getItem(key(name)) ?? 'null') as T | null;

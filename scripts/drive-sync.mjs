@@ -2,11 +2,12 @@
 // recording someone uploads there. The shared folder holds one folder per day; audio files go straight into it:
 //
 //   <inbox>/2026-12-18/REC001.WAV          uploaded by someone else
-//   <inbox>/2026-12-18/אוזן קשבת - תוצאות/  written here: the app copy for that day (double-click "פתחו אותי.html")
+//   <inbox>/2026-12-18/אוזן קשבת - תוצאות/  written here: one file, "אוזן קשבת - 2026-12-18.html", with the app,
+//                                          the analysis and the audio inside; download it and double-click it
 //
 // For each new file: copy it into recordings/, prepare, transcribe, have Claude review the transcript (headless
 // `claude -p`, following scripts/REVIEW.md), then rebuild that day's results folder with all of its recordings.
-// A "מצב.txt" file in the results folder says what is happening.
+// A "קראו אותי - איך פותחים.txt" file in the results folder says what is happening and how to open the results.
 //
 // Setup: data/drive.json  { "inbox": "/Users/me/Library/CloudStorage/GoogleDrive-…/My Drive/<shared folder>" }
 // Usage: node scripts/drive-sync.mjs          one pass (launchd runs this every few minutes)
@@ -18,7 +19,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildCopy } from './export.mjs';
+import { buildSingleFile } from './export.mjs';
 import { writeIndex } from './prepare.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,7 +29,9 @@ const configFile = path.join(dataDir, 'drive.json');
 const stateFile = path.join(dataDir, 'drive-state.json');
 const lockFile = path.join(dataDir, 'drive-sync.lock');
 const RESULTS = 'אוזן קשבת - תוצאות';
-const STATUS = 'מצב.txt';
+const STATUS = 'קראו אותי - איך פותחים.txt';
+/** Files earlier versions wrote into the results folder. */
+const OLD_FILES = ['assets', 'data', 'פתחו אותי.html', 'קראו אותי.txt', 'מצב.txt'];
 const AUDIO = /\.(wav|mp3|m4a|flac|ogg)$/i;
 const dry = process.argv.includes('--dry');
 
@@ -81,6 +84,7 @@ function writeStatus(dayDir, lines) {
   const dir = path.join(dayDir, RESULTS);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, STATUS), [...lines, '', `עודכן: ${new Date().toLocaleString('he-IL')}`].join('\n'));
+  fs.rmSync(path.join(dir, 'מצב.txt'), { force: true });
 }
 
 /** Has Claude read every transcript chunk? Writes claude_flags.json through a headless session. */
@@ -104,18 +108,59 @@ function claudeReview(id) {
   return flags.length;
 }
 
-/** Rebuilds the day's results folder: built locally first, then copied over, so Drive syncs whole files. */
-function exportDay(dayDir, ids) {
+/**
+ * Rebuilds the day's results: one HTML file with everything inside. Built locally first, then copied over, so Drive
+ * syncs a whole file. The same export id every time keeps what the person marked when they download an update.
+ */
+function exportDay(dayName, dayDir, ids) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'listner-day-'));
   try {
-    const count = buildCopy(tmp, ids);
+    const name = `אוזן קשבת - ${dayName}.html`;
+    const count = buildSingleFile(path.join(tmp, name), ids, { exportId: `drive-${dayName}` });
     const out = path.join(dayDir, RESULTS);
-    for (const entry of ['assets', 'data', 'פתחו אותי.html', 'קראו אותי.txt']) fs.rmSync(path.join(out, entry), { recursive: true, force: true });
-    fs.cpSync(tmp, out, { recursive: true });
-    return count;
+    fs.mkdirSync(out, { recursive: true });
+    for (const entry of [...OLD_FILES, ...fs.readdirSync(out).filter((f) => f.endsWith('.html'))]) fs.rmSync(path.join(out, entry), { recursive: true, force: true });
+    fs.copyFileSync(path.join(tmp, name), path.join(out, name));
+    return { count, name, mb: Math.round(fs.statSync(path.join(out, name)).size / 1024 / 1024) };
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+}
+
+/** What the results folder's text file says once the day is ready: how to open it, for people who aren't technical. */
+export function howToOpen({ count, name, mb }, waiting = []) {
+  return [
+    `אוזן קשבת: הניתוח של היום הזה מוכן (${count} הקלטות).`,
+    ...(waiting.length ? [`עוד לא נכנסו: ${waiting.join(', ')}. כשיהיו מוכנות, הקובץ יתעדכן.`] : []),
+    '',
+    'איך פותחים (צריך מחשב, לא טלפון; לא צריך להתקין כלום):',
+    '',
+    `1. בתיקייה הזאת יש קובץ אחד: "${name}".`,
+    '   לחצו עליו לחיצה ימנית ובחרו "הורדה".',
+    '   (לחיצה רגילה רק מציגה תצוגה מקדימה, ולא את התוכנה. אם זה קרה, סגרו וחזרו לשלב 1.)',
+    '',
+    `2. הקובץ גדול (בערך ${mb} מגה), כי ההקלטות בתוכו. ההורדה יכולה לקחת כמה דקות.`,
+    '   אם מופיעה הודעה שאי אפשר לסרוק את הקובץ לאיתור וירוסים, לחצו "הורדה בכל זאת".',
+    '   ההודעה מופיעה רק בגלל הגודל של הקובץ.',
+    '',
+    '3. כשההורדה מסתיימת, פתחו את תיקיית "הורדות" (Downloads) ולחצו פעמיים על הקובץ.',
+    '   הוא נפתח בדפדפן.',
+    '',
+    '4. חכו עד דקה, עד שהמסך נטען. אחר כך בחרו הקלטה מהרשימה בצד והתחילו להאזין.',
+    '   הרגעים שכדאי לשמוע נמצאים ברשימה "רגעים לבדיקה". לחיצה על רגע מנגנת אותו.',
+    '',
+    'אם משהו לא עובד:',
+    '- הכי טוב לפתוח ב־Google Chrome. אם הקובץ נפתח בדפדפן אחר ולא עובד:',
+    '  לחיצה ימנית על הקובץ ← "פתח באמצעות" ← Google Chrome.',
+    '- אם המסך נשאר על "טוען" יותר מכמה דקות, סגרו את הדפדפן ונסו שוב.',
+    '',
+    'טוב לדעת:',
+    '- אחרי ההורדה לא צריך אינטרנט. ההקלטות לא נשלחות לשום מקום.',
+    '- מה שתסמנו (נבדק, חשוד, רגעים שמורים) נשמר במחשב הזה ובדפדפן הזה.',
+    '- אם יתווספו הקלטות ליום הזה, הקובץ כאן יתעדכן. הורידו אותו שוב; הסימונים שלכם יישארו.',
+    '',
+    'התמלול אוטומטי וייתכנו בו טעויות. האזינו בעצמכם לפני כל מסקנה.',
+  ];
 }
 
 async function processFile(state, dayName, dayDir, file) {
@@ -249,17 +294,10 @@ async function main() {
     // A file uploaded twice is in the results once.
     const ids = [...new Set(Object.entries(state.files).filter(([key, e]) => key.startsWith(`${day}/`) && e.done).map(([, e]) => e.id))];
     if (!ids.length) continue;
-    const count = exportDay(dayDir, ids);
+    const result = exportDay(day, dayDir, ids);
     const failed = Object.entries(state.files).filter(([key, e]) => key.startsWith(`${day}/`) && !e.done).map(([key]) => key.split('/')[1]);
-    writeStatus(dayDir, [
-      `מוכן: ${count} הקלטות.`,
-      ...(failed.length ? [`עדיין לא עובדו: ${failed.join(', ')}`] : []),
-      '',
-      'איך פותחים: מורידים את התיקייה הזאת למחשב (לחיצה ימנית ← הורדה), פותחים את ה־zip,',
-      'ולוחצים פעמיים על "פתחו אותי.html" (מומלץ Chrome).',
-      'התמלול אוטומטי וייתכנו בו טעויות. האזינו בעצמכם לפני כל מסקנה.',
-    ]);
-    log(`[${day}] results updated (${count} recordings)`);
+    writeStatus(dayDir, howToOpen(result, failed));
+    log(`[${day}] results updated (${result.count} recordings, ${result.mb} MB)`);
   }
 }
 

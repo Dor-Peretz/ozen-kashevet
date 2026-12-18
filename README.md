@@ -422,6 +422,17 @@ This makes `exports/ozen-kashevet-<date>.zip`, about the size of the audio (arou
 
 They need no install, no internet and no server; a `קראו אותי.txt` inside explains the same steps in Hebrew.
 
+**One file instead of a zip.** For people who aren't technical:
+
+```bash
+node scripts/export.mjs --single
+```
+
+This makes `exports/ozen-kashevet-<date>.html`, with the app, the analysis and the audio all inside, about a third
+bigger than the audio. They download that one file and double-click it. It can take up to a minute to open. The
+Google Drive watcher (`scripts/drive-sync.mjs`) writes each day's results this way, as `אוזן קשבת - <day>.html` next to
+a `קראו אותי - איך פותחים.txt` with step-by-step Hebrew instructions.
+
 **How it works.** The app is built as plain files, with `vite build --mode copy`. Everything it would ask the server
 for comes from `data/data.js`. Whatever they mark is saved in their own browser (localStorage) and doesn't come back
 to you. Volume boost, joining days and clip export need the original computer, so they are hidden in the copy.
