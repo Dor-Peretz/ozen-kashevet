@@ -14,7 +14,7 @@ const dataDir = path.join(root, 'data');
 const CHUNK_SECONDS = 20 * 60;
 
 // Phrases Whisper invents over silence or noise (subtitle credits and the like).
-const HALLUCINATIONS = [/^\s*תודה רבה\.?\s*$/, /^\s*תודה\.?\s*$/, /מתרגם/, /תורגם/, /כתוביות/, /תודה שצפיתם/, /תודה רבה שצפיתם/, /הירשמו לערוץ/, /subtitles/i, /translated by/i, /amara/i, /היושב[- ]?ראש/, /חברי הכנסת/, /חברות וחברי/];
+const HALLUCINATIONS = [/^\s*תודה רבה\.?\s*$/, /^\s*תודה\.?\s*$/, /מתרגם/, /תורגם/, /כתוביות/, /תודה שצפיתם/, /תודה רבה שצפיתם/, /הירשמו לערוץ/, /subtitles/i, /translated by/i, /amara/i, /היושב[- ]?ראש/, /כנסת/, /חברות וחברי/, /בקריאה ה(ראשונה|שנייה|שלישית)/];
 // Words that can signal danger to a child: secrecy, isolating a child, hiding things from parents.
 // Matching is loose on purpose; the parent listens to every hit. See scripts/REVIEW.md.
 const SAFETY = [
