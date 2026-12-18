@@ -2,6 +2,8 @@
 // Each piece is cleaned first (cut rumble and hiss, lift quiet distant voices), then
 // whisper.cpp runs the ivrit.ai Hebrew model. (A voice detector was tried and dropped:
 // it threw away distant speech. Invented text is filtered in analyze.mjs instead.)
+// -mc 0 stops whisper feeding its own earlier text back in, which caused long loops of
+// invented lines ("thank you very much", Knesset phrases) over quiet stretches.
 // Output: data/<id>/parts/NNN.json, then analysis.json is rebuilt after every piece.
 // Usage: node scripts/transcribe.mjs [id ...]
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -47,7 +49,7 @@ for (const file of recordings) {
     const wav = path.join(tmp, 'part.wav');
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(offset), '-t', String(PART_SECONDS), '-i', path.join(recordingsDir, file), '-af', CLEAN, '-ar', '16000', '-ac', '1', wav]);
     const base = path.join(tmp, 'part');
-    const r = spawnSync(WHISPER, ['-m', MODEL, '-l', 'he', '-t', THREADS, '-sow', '-ml', '80', '-oj', '-ojf', '-np', '-of', base, '-f', wav], { stdio: 'ignore' });
+    const r = spawnSync(WHISPER, ['-m', MODEL, '-l', 'he', '-t', THREADS, '-sow', '-ml', '80', '-mc', '0', '-oj', '-ojf', '-np', '-of', base, '-f', wav], { stdio: 'ignore' });
     if (r.status !== 0 || !fs.existsSync(`${base}.json`)) {
       console.log(`[${id}] piece ${n + 1}/${total} FAILED (exit ${r.status ?? r.error?.code})`);
       failed++;
